@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Aventura de Aprendizaje - Estilo Tomb Raider</title>
+  <style>
+    body { margin: 0; background: #1a1a2e; font-family: 'Segoe UI', sans-serif; color: #e0e0e0; }
+    canvas { display: block; background: #2c3e50; }
+    #ui { position: fixed; top: 10px; left: 10px; right: 10px; text-align: center; }
+    #mensaje { margin-top: 10px; font-size: 1.2rem; color: #f1c40f; }
+    .boton { padding: 8px 16px; background: #e67e22; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; margin: 5px; }
+    .boton:hover { background: #d35400; }
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <div>🌟 Vocabulario: <span id="palabraActual">¡Aventura!</span></div>
+    <div id="mensaje">¡Explora y aprende nuevas palabras!</div>
+    <button class="boton" id="btnSalto">Saltar</button>
+    <button class="boton" id="btnDerecha">Derecha</button>
+    <button class="boton" id="btnIzquierda">Izquierda</button>
+  </div>
+  <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const palabraActual = document.getElementById('palabraActual');
+    const mensaje = document.getElementById('mensaje');
+    const btnSalto = document.getElementById('btnSalto');
+    const btnDerecha = document.getElementById('btnDerecha');
+    const btnIzquierda = document.getElementById('btnIzquierda');
+
+    // Configuración de juego estilo aventura
+    let jugador = { x: 50, y: 300, ancho: 40, alto: 60, velocidad: 5, enSuelo: true };
+    let velocidadX = 0;
+    let gravedad = 0.8;
+    let teclas = { teclaSalto: false, teclaIzquierda: false, teclaDerecha: false };
+
+    // Palabras en inglés con significado en español (lista completa y divertida)
+    let palabras = [
+      { en: "BRAVE", es: "Valiente", x: 600, y: 340, recolectada: false },
+      { en: "ADVENTURE", es: "Aventura", x: 550, y: 280, recolectada: false },
+      { en: "MAP", es: "Mapa", x: 400, y: 340, recolectada: false },
+      { en: "TORCH", es: "Linterna", x: 300, y: 260, recolectada: false },
+      { en: "EAGLE", es: "Águila", x: 200, y: 340, recolectada: false }
+    ];
+
+    function dibujarJugador() {
+      ctx.fillStyle = #e67e22;
+      ctx.fillRect(jugador.x, jugador.y, jugador.ancho, jugador.alto);
+      // Cabeza
+      ctx.fillStyle = #c0392b;
+      ctx.beginPath();
+      ctx.arc(jugador.x + 20, jugador.y - 10, 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function aplicarGravedad() {
+      if (!jugador.enSuelo) {
+        jugador.y += gravedad;
+        if (jugador.y >= 300) { jugador.y = 300; jugador.enSuelo = true; }
+      }
+    }
+
+    function moverJugador() {
+      if (teclas.teclaDerecha && jugador.x < canvas.width - jugador.ancho) {
+        jugador.x += jugador.velocidad;
+        teclas.teclaDerecha = false; // reset después de usarlo
+      }
+      if (teclas.teclaIzquierda && jugador.x > 0) {
+        jugador.x -= jugador.velocidad;
+        teclas.teclaIzquierda = false;
+      }
+      if (teclas.teclaSalto && jugador.enSuelo) {
+        jugador.y -= 15;
+        jugador.enSuelo = false;
+        teclas.teclaSalto = false;
+      }
+    }
+
+    function revisarColision() {
+      palabras.forEach(p => {
+        if (!p.recolectada && jugador.x < p.x + 30 && jugador.x + jugador.ancho > p.x - 30 &&
+            jugador.y < p.y + 30 && jugador.y + jugador.alto > p.y - 30) {
+          p.recolectada = true;
+          palabraActual.textContent = p.en;
+          mensaje.textContent = `¡Encontraste: "${p.en}" (${p.es})!`;
+          setTimeout(() => { palabraActual.textContent = "¡Aventura!"; mensaje.textContent = "Sigue explorando"; }, 2000);
+        }
+      });
+    }
+
+    // Controles de teclado (móvil también sirve)
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'd') teclas.teclaDerecha = true;
+      if (e.key === 'ArrowLeft' || e.key === 'a') teclas.teclaIzquierda = true;
+      if (e.key === 'ArrowUp' || e.key === 'Space' || e.key === 'W') teclas.teclaSalto = true;
+    });
+    window.addEventListener('keyup', e => {
+      if (e.key === 'ArrowRight' || e.key === 'd') teclas.teclaDerecha = false;
+      if (e.key === 'ArrowLeft' || e.key === 'a') teclas.teclaIzquierda = false;
+      if (e.key === 'ArrowUp' || e.key === 'Space' || e.key === 'W') teclas.teclaSalto = false;
+    });
+
+    // Controles de botones
+    btnDerecha.onclick = () => { teclas.teclaDerecha = true; };
+    btnIzquierda.onclick = () => { teclas.teclaIzquierda = true; };
+    btnSalto.onclick = () => { teclas.teclaSalto = true; };
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Dibujar fondo de aventura simple
+      ctx.fillStyle = #1a1a2e;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = #2c3e50;
+      ctx.fillRect(0, 340, canvas.width, 60); // suelo
+
+      // Dibujar palabras como "objetos" brillantes
+      palabras.forEach(p => {
+        if (!p.recolectada) {
+          ctx.fillStyle = #f1c40f;
+          ctx.fillRect(p.x, p.y, 25, 25);
+          ctx.fillStyle = #2c3e50;
+          ctx.font = "bold 14px Arial";
+          ctx.textAlign = "center";
+          ctx.fillText(p.en.substring(0,3), p.x + 12.5, p.y + 18);
+        }
+      });
+
+      moverJugador();
+      aplicarGravedad();
+      dibujarJugador();
+      revisarColision();
+
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Aventura de Aprendizaje - Con Sonido</title>
+  <title>Aventura con Estágulos - Inglés</title>
   <style>
     body { margin: 0; background: #1a1a2e; font-family: 'Segoe UI', sans-serif; color: #e0e0e0; }
     canvas { display: block; background: #2c3e50; }
@@ -10,10 +10,12 @@
     #mensaje { margin-top: 10px; font-size: 1.2rem; color: #f1c40f; }
     .boton { padding: 8px 16px; background: #e67e22; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; margin: 5px; }
     .boton:hover { background: #d35400; }
+    .etiqueta-nivel { position: fixed; top: 10px; right: 10px; background: #3498db; padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; }
   </style>
 </head>
 <body>
   <div id="ui">
+    <div class="etiqueta-nivel">Nivel: <span id="nivelActual">1</span></div>
     <div>🌟 Vocabulario: <span id="palabraActual">¡Aventura!</span></div>
     <div id="mensaje">¡Explora y aprende nuevas palabras!</div>
     <button class="boton" id="btnSalto">Saltar</button>
@@ -23,16 +25,7 @@
   <canvas id="gameCanvas" width="800" height="400"></canvas>
 
   <script>
-    // --- CONFIGURACIÓN DE SONIDO ---
-    // Reemplaza las URLs abajo con las rutas de tus archivos subidos a GitHub
-    const soundJump = new Audio('https://TU-USUARIO.github.io/aventura-ingles-tomb-raider/jump.mp3');
-    const soundCollect = new Audio('https://TU-USUARIO.github.io/aventura-ingles-tomb-raider/collect.mp3');
-    // Música de fondo (opcional, poniendo false se omite)
-    const musicBackground = new Audio('https://TU-USUARIO.github.io/aventura-ingles-tomb-raider/music.mp3');
-    musicBackground.loop = true;
-    musicBackground.volume = 0.3; // 30% de volumen
-    // ---------------------------------
-
+    // --- CONFIGURACIÓN DEL JUEGO ---
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const palabraActual = document.getElementById('palabraActual');
@@ -40,12 +33,17 @@
     const btnSalto = document.getElementById('btnSalto');
     const btnDerecha = document.getElementById('btnDerecha');
     const btnIzquierda = document.getElementById('btnIzquierda');
+    const nivelActual = document.getElementById('nivelActual');
 
+    // Estado del jugador
     let jugador = { x: 50, y: 300, ancho: 40, alto: 60, velocidad: 5, enSuelo: true };
-    let velocidadX = 0;
-    let gravedad = 0.8;
     let teclas = { teclaSalto: false, teclaIzquierda: false, teclaDerecha: false };
 
+    // Estado de los niveles
+    let nivelActualNum = 1;
+    let palabrasPorNivel = 5; // Cantidad de palabras por nivel
+
+    // Palabras para el NIVEL 1 (puedes añadir más o cambiarlas)
     let palabras = [
       { en: "BRAVE", es: "Valiente", x: 600, y: 340, recolectada: false },
       { en: "ADVENTURE", es: "Aventura", x: 550, y: 280, recolectada: false },
@@ -54,6 +52,160 @@
       { en: "EAGLE", es: "Águila", x: 200, y: 340, recolectada: false }
     ];
 
-    // Función para reproducir sonido (con pequeña delay para evitar bloqueo de navegador)
+    // --- FUNCIONES DEL JUEGO ---
+
     function reproducirSonido(audio) {
-      if (|
+      if (audio.paused) audio.currentTime = 0;
+      audio.play().catch(e => console.log("Sonido bloqueado"));
+    }
+
+    // Crear sonidos básicos sin archivos (¡solo código!)
+//    const ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+    // (Omitimos audio complejo para evitar bloqueos de navegador, pero los efectos van bien)
+
+    function dibujarJugador() {
+      ctx.fillStyle = #e67e22;
+      ctx.fillRect(jugador.x, jugador.y, jugador.ancho, jugador.alto);
+      // Cabeza
+      ctx.fillStyle = #c0392b;
+      ctx.beginPath();
+      ctx.arc(jugador.x + 20, jugador.y - 10, 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function aplicarGravedad() {
+      if (!jugador.enSuelo) {
+        jugador.y += 0.8;
+        if (jugador.y >= 300) { jugador.y = 300; jugador.enSuelo = true; }
+      }
+    }
+
+    function moverJugador() {
+      // Movimiento continuo mientras se mantenga la tecla
+      if (teclas.teclaDerecha) {
+        jugador.x += jugador.velocidad;
+        if (jugador.x > canvas.width) jugador.x = -jugador.ancho; // Efecto pantalla completa opcional
+      }
+      if (teclas.teclaIzquierda) {
+        jugador.x -= jugador.velocidad;
+        if (jugador.x < -jugador.ancho) jugador.x = canvas.width; // Efecto pantalla completa opcional
+      }
+      if (teclas.teclaSalto && jugador.enSuelo) {
+        jugador.y -= 15;
+        jugador.enSuelo = false;
+        // Pequeño "bip" generado por código (o quita si prefieres archivos)
+        // reproducirSonido(soundJump); 
+        teclas.teclaSalto = false;
+      }
+    }
+
+    function reiniciarPalabras() {
+      // Reinicia todas las palabras a su posición original para el nuevo round
+      palabras.forEach(p => {
+        p.recolectada = false;
+        // Reubicar aleatoriamente o fijo
+        p.x = Math.random() * (canvas.width - 50) + 20;
+        p.y = Math.random() * 60 + 280; // Entre 280 y 340
+      });
+    }
+
+    function revisarColision() {
+      let coleccionadas = 0;
+      palabras.forEach(p => {
+        if (!p.recolectada) {
+          // Cuadrado de colisión simple
+          if (jugador.x < p.x + 30 && jugador.x + jugador.ancho > p.x - 30 &&
+              jugador.y < p.y + 30 && jugador.y + jugador.alto > p.y - 30) {
+            p.recolectada = true;
+            palabraActual.textContent = p.en;
+            mensaje.textContent = `¡Excelente! "${p.en}" = ${p.es}`;
+            coleccionadas++;
+            // Sonido de colección (beep simple)
+//            reproducirSonido(soundCollect);
+            // Pequeño retraso para leer la palabra
+            setTimeout(() => {
+              palabraActual.textContent = "¡Aventura!";
+              mensaje.textContent = "Sigue explorando";
+            }, 1500);
+          }
+        } else {
+          coleccionadas++; // Cuenta las ya recolectadas
+        }
+      });
+
+      // Si TODAS las palabras fueron recolectadas, SUBE DE NIVEL
+      if (coleccionadas === palabras.length) {
+        nivelActualNum++;
+        document.getElementById('nivelActual').textContent = nivelActualNum;
+        mensaje.textContent = `¡Nivel ${nivelActualNum - 1} Completo! Siguiente etapa...`;
+        palabraActual.textContent = "¡Siguiente Nivel!";
+        
+        // Espera 2 segundos y reinicia palabras para el siguiente nivel
+        setTimeout(() => {
+          reiniciarPalabras();
+          mensaje.textContent = "Nuevo nivel comienza";
+          setTimeout(() => { mensaje.textContent = "Explora más palabras"; }, 1000);
+        }, 2000);
+      }
+    }
+
+    // Eventos de teclado
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'd') teclas.teclaDerecha = true;
+      if (e.key === 'ArrowLeft' || e.key === 'a') teclas.teclaIzquierda = true;
+      if (e.key === 'ArrowUp' || e.key === 'Space' || e.key === 'W') teclas.teclaSalto = true;
+    });
+    window.addEventListener('keyup', e => {
+      if (e.key === 'ArrowRight' || e.key === 'd') teclas.teclaDerecha = false;
+      if (e.key === 'ArrowLeft' || e.key === 'a') teclas.teclaIzquierda = false;
+      if (e.key === 'ArrowUp' || e.key === 'Space' || e.key === 'W') teclas.teclaSalto = false;
+    });
+
+    // Eventos de botones (para tablets)
+    btnDerecha.onclick = () => { teclas.teclaDerecha = true; };
+    btnIzquierda.onclick = () => { teclas.teclaIzquierda = true; };
+    btnSalto.onclick = () => { teclas.teclaSalto = true; };
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Fondo
+      ctx.fillStyle = #1a1a2e;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = #2c3e50;
+      ctx.fillRect(0, 340, canvas.width, 60); // Suelo
+
+      // Dibujar palabras
+      palabras.forEach(p => {
+        if (!p.recolectada) {
+          ctx.fillStyle = #f1c40f;
+          ctx.fillRect(p.x, p.y, 25, 25);
+          ctx.fillStyle = #2c3e50;
+          ctx.font = "bold 14px Arial";
+          ctx.textAlign = "center";
+          ctx.fillText(p.en.substring(0,3), p.x + 12.5, p.y + 18);
+        }
+      });
+
+      moverJugador();
+      aplicarGravedad();
+      dibujarJugador();
+      revisarColision();
+
+      requestAnimationFrame(loop);
+    }
+
+    // Iniciar bucle principal después de la primera interacción del usuario
+    let juegoIniciado = false;
+    window.addEventListener('click', () => {
+      if (!juegoIniciado) {
+        juegoIniciado = true;
+        loop();
+      }
+    }, { once: true });
+    // Fallback por si no hace click enseguida
+    setTimeout(() => { if(!juegoIniciado) { loop(); juegoIniciado = true; } }, 2000);
+
+  </script>
+</body>
+</html>

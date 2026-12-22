@@ -8,6 +8,153 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  const KEY = 'aventura3d_ropa';
+  const ropa = {
+    nino: { polera: '#facc15', abajo: '#1e293b', gorro: '#d97706' },
+    nina: { polera: '#ec4899', abajo: '#7c3aed', gorro: '#22d3ee' }
+  };
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d) { Object.assign(ropa.nino, d.nino); Object.assign(ropa.nina, d.nina); }
+  } catch (e) {}
+
+  let nino, girl, parts, mats, open = false, last = performance.now(), walk = 0;
+  const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 });
+
+  function paint() {
+    if (!mats) return;
+    for (const who in mats)
+      for (const k in mats[who])
+        mats[who][k].forEach((m) => m.color.set(ropa[who][k]));
+  }
+
+  function buildGirl(scene) {
+    const g = new THREE.Group();
+    const skin = mat(0xfcd5b5), top = mat(0), skirt = mat(0), bow = mat(0),
+          hair = mat(0x5b2c0f), dark = mat(0x0f172a);
+    const add = (geo, m, x, y, z, parent = g) => {
+      const o = new THREE.Mesh(geo, m);
+      o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o;
+    };
+    const limb = (x, y, w, h, m) => {
+      const p = new THREE.Group(); p.position.set(x, y, 0);
+      add(new THREE.BoxGeometry(w, h, w), m, 0, -h / 2, 0, p);
+      g.add(p); return p;
+    };
+    const legs = [limb(-0.17, 0.7, 0.18, 0.66, skin), limb(0.17, 0.7, 0.18, 0.66, skin)];
+    legs.forEach((l) => add(new THREE.BoxGeometry(0.22, 0.14, 0.3), dark, 0, -0.63, 0.04, l));
+    add(new THREE.CylinderGeometry(0.28, 0.56, 0.56, 14), skirt, 0, 0.86, 0);
+    add(new THREE.BoxGeometry(0.58, 0.66, 0.4), top, 0, 1.45, 0);
+    const arms = [limb(-0.4, 1.72, 0.17, 0.6, top), limb(0.4, 1.72, 0.17, 0.6, top)];
+    add(new THREE.BoxGeometry(0.6, 0.58, 0.56), skin, 0, 2.08, 0);
+    add(new THREE.BoxGeometry(0.68, 0.2, 0.66), hair, 0, 2.42, 0);
+    add(new THREE.BoxGeometry(0.68, 0.7, 0.18), hair, 0, 2.1, -0.32);
+    [-0.44, 0.44].forEach((x) => add(new THREE.SphereGeometry(0.19, 10, 8), hair, x, 2.08, -0.1));
+    [-0.14, 0.14].forEach((x) => add(new THREE.SphereGeometry(0.055, 8, 8), dark, x, 2.12, 0.29));
+    [-0.17, 0.17].forEach((x) => add(new THREE.SphereGeometry(0.15, 8, 8), bow, x, 2.58, 0));
+    scene.add(g);
+    return { g, legs, arms, top, skirt, bow };
+  }
+
+  function setup(scene) {
+    nino = scene.children.find((c) => c.type === 'Group' && c.children.length === 1 &&
+      c.children[0].type === 'Group' && c.children[0].children.length > 8);
+    if (!nino) return false;
+    const p = nino.children[0].children;
+    girl = buildGirl(scene);
+    girl.g.position.set(nino.position.x + 1.8, 0, nino.position.z);
+    parts = girl;
+    mats = {
+      nino: { polera: [p[2].material], abajo: [p[0].children[0].material], gorro: [p[10].material, p[11].material] },
+      nina: { polera: [girl.top], abajo: [girl.skirt], gorro: [girl.bow] }
+    };
+    paint();
+    return true;
+  }
+
+  // Se ejecuta en cada cuadro, justo antes de dibujar
+  THREE.Scene.prototype.onBeforeRender = function (renderer, scene, camera) {
+    if (!girl && !setup(this)) return;
+    const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    const yaw = nino.rotation.y, pos = girl.g.position;
+    const back = open ? 0 : 1.8, side = open ? 1.8 : 1.6;
+    const tx = nino.position.x - Math.sin(yaw) * back + Math.cos(yaw) * side;
+    const tz = nino.position.z - Math.cos(yaw) * back - Math.sin(yaw) * side;
+    const dx = tx - pos.x, dz = tz - pos.z, d = Math.hypot(dx, dz);
+    const k = d > 14 ? 1 : Math.min(1, 6 * dt);
+    pos.x += dx * k; pos.z += dz * k;
+    pos.y += (nino.position.y - pos.y) * Math.min(1, 10 * dt);
+    const moving = d > 0.35 && !open;
+    girl.g.rotation.y = moving ? Math.atan2(dx, dz) : yaw;
+    walk += dt * 11;
+    const sw = moving ? Math.sin(walk) * 0.65 : 0;
+    parts.legs[0].rotation.x = sw; parts.legs[1].rotation.x = -sw;
+    parts.arms[0].rotation.x = -sw; parts.arms[1].rotation.x = sw;
+
+    if (open) {
+      const cx = (nino.position.x + pos.x) / 2, cz = (nino.position.z + pos.z) / 2;
+      camera.position.set(cx + Math.sin(yaw) * 9, 3.4, cz + Math.cos(yaw) * 9);
+      camera.lookAt(cx, -0.4, cz);
+      camera.updateMatrixWorld();
+    }
+    this.updateMatrixWorld();
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const css = document.createElement('style');
+    css.textContent = `
+      #wordCard{top:calc(env(safe-area-inset-top,0px) + 142px);bottom:auto;transform:translateX(-50%) translateY(-18px)}
+      #wordCard.visible{transform:translateX(-50%)}
+      body:has(#wordCard.visible) #toastBanner{top:calc(env(safe-area-inset-top,0px) + 300px)}
+      @media (min-width:1200px){#wordCard{top:14px}body:has(#wordCard.visible) #toastBanner{top:180px}}
+      #vocabModal.oculto{display:none!important}
+      #ropero{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(94vw,420px);z-index:57;display:none;background:rgba(15,23,42,.94);border:1.5px solid #facc15;border-radius:18px;padding:12px}
+      #ropero.abierto{display:block}
+      #ropero table{width:100%;text-align:center;font-weight:800;font-size:.85rem}
+      #ropero input{width:56px;height:36px;border:0;background:none}
+      #ropero button{width:100%;margin-top:8px;padding:11px;border:0;border-radius:12px;background:#059669;color:#fff;font-weight:800}`;
+    document.body.appendChild(css);
+
+    const fila = (t, k) => `<tr><td>${t}</td>${['nino', 'nina'].map((w) =>
+      `<td><input type="color" data-w="${w}" data-k="${k}" value="${ropa[w][k]}" aria-label="${t} ${w}"></td>`).join('')}</tr>`;
+    const panel = document.createElement('div');
+    panel.id = 'ropero';
+    panel.innerHTML = `<table><tr><th>Ropa</th><th>Niño</th><th>Niña</th></tr>
+      ${fila('Polera', 'polera')}${fila('Pantalón / falda', 'abajo')}${fila('Gorro / moño', 'gorro')}
+      </table><button>Listo</button>`;
+    document.body.appendChild(panel);
+
+    const vocab = document.getElementById('vocabModal');
+    const overlay = document.getElementById('worldOverlay');
+    const toggle = (v) => {
+      open = v;
+      panel.classList.toggle('abierto', v);
+      // Usa la pausa del juego sin mostrar el libro de vocabulario
+      vocab.classList.toggle('oculto', v);
+      vocab.classList.toggle('open', v);
+      overlay.style.visibility = v ? 'hidden' : '';
+    };
+    new MutationObserver(() => { if (open && !vocab.classList.contains('open')) toggle(false); })
+      .observe(vocab, { attributes: true, attributeFilter: ['class'] });
+
+    const btn = document.createElement('button');
+    btn.className = 'hud-btn'; btn.textContent = '👕'; btn.setAttribute('aria-label', 'Cambiar ropa');
+    btn.addEventListener('click', () => toggle(!open));
+    document.querySelector('.hud-right .hud-row').appendChild(btn);
+    panel.querySelector('button').addEventListener('click', () => toggle(false));
+    panel.addEventListener('input', (e) => {
+      const { w, k } = e.target.dataset;
+      ropa[w][k] = e.target.value;
+      paint();
+      try { localStorage.setItem(KEY, JSON.stringify(ropa)); } catch (err) {}
+    });
+  });
+})();
+</script>
+
   <style>
     :root {
       --glass: rgba(15, 23, 42, 0.72);

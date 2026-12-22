@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--- CLAVE PARA MÓVILES --->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
   <title>Aventura Móvil - Inglés</title>
   <style>
     body { 
@@ -10,15 +10,15 @@
       background: #1a1a2e; 
       font-family: 'Segoe UI', sans-serif; 
       color: #e0e0e0;
-      overflow-x: hidden; /* Evita barras horizontales raras */
+      overflow-x: hidden; 
     }
     canvas { 
-      width: 100%;        /* El canvas ocupa el 100% del ancho de la pantalla */
-      max-width: 800px;   /* Pero no crezca más de 800px para no verse raro en pantallas gigantes */
-      height: auto;       /* Altura automática para mantener proporción */
-      display: block; 
-      margin: 0 auto;     /* Centra el canvas horizontalmente */
-      background: #2c3e50;
+      width: 100%;          
+      max-width: 800px;     
+      height: auto;         
+      display: block;       
+      margin: 0 auto;       
+      background: #2c3e50;   /* Fondo visible por si no hay dibujo */
     }
     #ui { 
       position: fixed; 
@@ -26,11 +26,11 @@
       left: 10px; 
       right: 10px; 
       text-align: center; 
-        z-index: 10; /* Asegura que el UI esté encima del canvas */
+      z-index: 10; 
     }
     #mensaje { margin-top: 10px; font-size: 1.2rem; color: #f1c40f; }
     .boton { 
-      padding: 15px 25px;          /* Botones más grandes y fáciles de tocar */
+      padding: 15px 25px;          
       background: #e67e22; 
       color: white; 
       border: none; 
@@ -38,16 +38,16 @@
       cursor: pointer; 
       font-size: 1.3rem; 
       margin: 8px 0; 
-      width: 48%;                  /* Ocupan casi la mitad de la pantalla */
-      touch-action: none;          /* IMPORTANTE: Evita que el navegador haga "zoom" al presionar */
-      -webkit-tap-highlight-color: transparent; /* Quita el parpadeo blanco al tocar */
+      width: 48%;                  
+      touch-action: none;          
+      -webkit-tap-highlight-color: transparent; 
     }
     .boton:hover { background: #d35400; }
     .contenedor-botones { 
       position: fixed; 
       bottom: 20%; 
       left: 50%; 
-      transform: translateX(-50%); /* Centra los botones horizontalmente */
+      transform: translateX(-50%); 
       display: flex; 
       gap: 15px; 
       z-index: 10;
@@ -83,10 +83,9 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     
-    // Ajustamos el tamaño lógico del canvas basándonos en el ancho de la pantalla
-    // Queremos que el mundo del juego tenga un máximo de 800px de ancho
+    // Ajustamos el tamaño lógico del canvas
     const gameWidth = canvas.width = window.innerWidth > 800 ? 800 : window.innerWidth * 0.9;
-    const gameHeight = canvas.height = 400; // Altura fija del mundo del juego
+    const gameHeight = canvas.height = 400; 
 
     const palabraActual = document.getElementById('palabraActual');
     const mensaje = document.getElementById('mensaje');
@@ -96,14 +95,67 @@
     const nivelActual = document.getElementById('nivelActual');
 
     // Estado del jugador
-    let jugador = { x: 50, y: 300, ancho: 40, alto: 60, velocidad: 6, enSuelo: true };
-    let teclas = { teclaSalto: false, teclaIzquierda: false, teclaDerecha: false };
+    let jugador = { 
+      x: 50, 
+      y: 300, 
+      ancho: 40, 
+      alto: 60, 
+      velocidad: 6, 
+      enSuelo: true 
+    };
+    
+    // --- NUEVO: Bucle de juego y dibujo ---
+    function dibujar() {
+      // 1. Limpiar el canvas (borrar lo anterior)
+      ctx.clearRect(0, 0, gameWidth, gameHeight);
+      
+      // 2. Dibujar al jugador (un rectángulo naranja por ahora)
+      ctx.fillStyle = '#f1c40f'; // Amarillo pastel
+      ctx.fillRect(jugador.x, jugador.y, jugador.ancho, jugador.alto);
+      
+      // 3. Dibujar las palabras (texto)
+      // (Tu lógica existente de colisión ya pone el texto en la UI, pero aquí podrías dibujar las palabras en el mapa)
+      
+      // 4. Programar el próximo frame
+      requestAnimationFrame(dibujar);
+    }
+    
+    // Empezar el bucle de dibujo
+    dibujar();
 
-    // Estado de los niveles
+    // --- LÓGICA DE MOVIMIENTO ---
+    
+    // Función para mover al jugador
+    function moverJugador(dx, dy) {
+      // Simple movimiento, puedes añadir colisiones con muros aquí
+      jugador.x += dx;
+      jugador.y += dy;
+      
+      // Mantener al jugador dentro del canvas (opcional)
+      if (jugador.x < 0) jugador.x = 0;
+      if (jugador.x + jugador.ancho > gameWidth) jugador.x = gameWidth - jugador.ancho;
+      if (jugador.y < 0) jugador.y = 0;
+      if (jugador.y + jugador.alto > gameHeight) jugador.y = gameHeight - jugador.alto;
+    }
+
+    // Eventos para los botones (TOQUE y CLICK)
+    btnIzquierda.addEventListener('click', () => moverJugador(-jugador.velocidad, 0));
+    btnDerecha.addEventListener('click', () => moverJugador(jugador.velocidad, 0));
+    btnSalto.addEventListener('click', () => {
+      if (jugador.enSuelo) {
+        jugador.y -= jugador.velocidad * 10; // Salto simple
+        jugador.enSuelo = false;
+      }
+    });
+
+    // También funcionar con touch (arrastrar/soltar si fuera necesario, pero click basta para botones)
+    // Si quieres arrastrar, necesitarías añadir listeners de 'touchstart', 'touchmove', 'touchend'
+
+    // --- LÓGICA EXISTENTE (Ajustada) ---
+    
     let nivelActualNum = 1;
     let palabrasPorNivel = 5;
 
-    // Palabras del Nivel 1
     let palabras = [
       { en: "BRAVE", es: "Valiente", x: 600, y: 340, recolectada: false },
       { en: "ADVENTURE", es: "Aventura", x: 550, y: 280, recolectada: false },
@@ -112,12 +164,9 @@
       { en: "EAGLE", es: "Águila", x: 200, y: 340, recolectada: false }
     ];
 
-    // --- FUNCIONES AUXILIARES ---
-
     function reiniciarPalabras() {
       palabras.forEach(p => {
         p.recolectada = false;
-        // Reubicar un poco aleatoriamente para que no siempre esté en el mismo sitio
         p.x = Math.random() * (gameWidth - 50) + 20;
         p.y = Math.random() * 60 + 280;
       });
@@ -128,6 +177,7 @@
       palabras.forEach(p => {
         if (!p.recolectada) {
           // Lógica de colisión: El jugador toca la palabra
+          // Usamos rectángulos simples para colisión
           if (jugador.x < p.x + 30 && jugador.x + jugador.ancho > p.x - 30 &&
               jugador.y < p.y + 30 && jugador.y + jugador.alto > p.y - 30) {
             p.recolectada = true;
@@ -135,18 +185,39 @@
             mensaje.textContent = `¡Excelente! "${p.en}" = ${p.es}`;
             coleccionadas++;
             
-            // Pequeño delay para leer la palabra
             setTimeout(() => {
               palabraActual.textContent = "¡Aventura!";
               mensaje.textContent = "Sigue explorando";
             }, 1500);
           }
         } else {
-          coleccionadas++; // Cuenta las que ya recogiste
+          coleccionadas++; 
         }
       });
 
-      // Si recogiste todas, sube de nivel
       if (coleccionadas === palabras.length) {
         nivelActualNum++;
-        document.getElementById('n|
+        document.getElementById('nivelActual').textContent = nivelActualNum;
+        reiniciarPalabras();
+      }
+    }
+
+    // Colisión cada frame (o cada cierto tiempo)
+    // Para que funcione, llamamos a revisarColision dentro del bucle de dibujo o con setInterval
+    function bucleJuego() {
+      revisarColision();
+      requestAnimationFrame(bucleJuego);
+    }
+    bucleJuego();
+
+    // Detectar teclado (por si juegas en PC o con teclado conectado)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') moverJugador(-jugador.velocidad, 0);
+      if (e.key === 'ArrowRight') moverJugador(jugador.velocidad, 0);
+      if (e.key === 'ArrowUp') {
+        if (jugador.enSuelo) { jugador.y -= 50; jugador.enSuelo = false; }
+      }
+    });
+  </script>
+</body>
+</html>

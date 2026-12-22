@@ -25,7 +25,6 @@
   <canvas id="gameCanvas" width="800" height="400"></canvas>
 
   <script>
-    // --- CONFIGURACIÓN DEL JUEGO ---
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const palabraActual = document.getElementById('palabraActual');
@@ -35,15 +34,11 @@
     const btnIzquierda = document.getElementById('btnIzquierda');
     const nivelActual = document.getElementById('nivelActual');
 
-    // Estado del jugador
     let jugador = { x: 50, y: 300, ancho: 40, alto: 60, velocidad: 5, enSuelo: true };
     let teclas = { teclaSalto: false, teclaIzquierda: false, teclaDerecha: false };
-
-    // Estado de los niveles
     let nivelActualNum = 1;
-    let palabrasPorNivel = 5; // Cantidad de palabras por nivel
+    let palabrasPorNivel = 5;
 
-    // Palabras para el NIVEL 1 (puedes añadir más o cambiarlas)
     let palabras = [
       { en: "BRAVE", es: "Valiente", x: 600, y: 340, recolectada: false },
       { en: "ADVENTURE", es: "Aventura", x: 550, y: 280, recolectada: false },
@@ -52,60 +47,11 @@
       { en: "EAGLE", es: "Águila", x: 200, y: 340, recolectada: false }
     ];
 
-    // --- FUNCIONES DEL JUEGO ---
-
-    function reproducirSonido(audio) {
-      if (audio.paused) audio.currentTime = 0;
-      audio.play().catch(e => console.log("Sonido bloqueado"));
-    }
-
-    // Crear sonidos básicos sin archivos (¡solo código!)
-//    const ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
-    // (Omitimos audio complejo para evitar bloqueos de navegador, pero los efectos van bien)
-
-    function dibujarJugador() {
-      ctx.fillStyle = #e67e22;
-      ctx.fillRect(jugador.x, jugador.y, jugador.ancho, jugador.alto);
-      // Cabeza
-      ctx.fillStyle = #c0392b;
-      ctx.beginPath();
-      ctx.arc(jugador.x + 20, jugador.y - 10, 12, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    function aplicarGravedad() {
-      if (!jugador.enSuelo) {
-        jugador.y += 0.8;
-        if (jugador.y >= 300) { jugador.y = 300; jugador.enSuelo = true; }
-      }
-    }
-
-    function moverJugador() {
-      // Movimiento continuo mientras se mantenga la tecla
-      if (teclas.teclaDerecha) {
-        jugador.x += jugador.velocidad;
-        if (jugador.x > canvas.width) jugador.x = -jugador.ancho; // Efecto pantalla completa opcional
-      }
-      if (teclas.teclaIzquierda) {
-        jugador.x -= jugador.velocidad;
-        if (jugador.x < -jugador.ancho) jugador.x = canvas.width; // Efecto pantalla completa opcional
-      }
-      if (teclas.teclaSalto && jugador.enSuelo) {
-        jugador.y -= 15;
-        jugador.enSuelo = false;
-        // Pequeño "bip" generado por código (o quita si prefieres archivos)
-        // reproducirSonido(soundJump); 
-        teclas.teclaSalto = false;
-      }
-    }
-
     function reiniciarPalabras() {
-      // Reinicia todas las palabras a su posición original para el nuevo round
       palabras.forEach(p => {
         p.recolectada = false;
-        // Reubicar aleatoriamente o fijo
         p.x = Math.random() * (canvas.width - 50) + 20;
-        p.y = Math.random() * 60 + 280; // Entre 280 y 340
+        p.y = Math.random() * 60 + 280;
       });
     }
 
@@ -113,34 +59,28 @@
       let coleccionadas = 0;
       palabras.forEach(p => {
         if (!p.recolectada) {
-          // Cuadrado de colisión simple
           if (jugador.x < p.x + 30 && jugador.x + jugador.ancho > p.x - 30 &&
               jugador.y < p.y + 30 && jugador.y + jugador.alto > p.y - 30) {
             p.recolectada = true;
             palabraActual.textContent = p.en;
             mensaje.textContent = `¡Excelente! "${p.en}" = ${p.es}`;
             coleccionadas++;
-            // Sonido de colección (beep simple)
-//            reproducirSonido(soundCollect);
-            // Pequeño retraso para leer la palabra
             setTimeout(() => {
               palabraActual.textContent = "¡Aventura!";
               mensaje.textContent = "Sigue explorando";
             }, 1500);
           }
         } else {
-          coleccionadas++; // Cuenta las ya recolectadas
+          coleccionadas++;
         }
       });
 
-      // Si TODAS las palabras fueron recolectadas, SUBE DE NIVEL
       if (coleccionadas === palabras.length) {
         nivelActualNum++;
         document.getElementById('nivelActual').textContent = nivelActualNum;
         mensaje.textContent = `¡Nivel ${nivelActualNum - 1} Completo! Siguiente etapa...`;
         palabraActual.textContent = "¡Siguiente Nivel!";
         
-        // Espera 2 segundos y reinicia palabras para el siguiente nivel
         setTimeout(() => {
           reiniciarPalabras();
           mensaje.textContent = "Nuevo nivel comienza";
@@ -149,7 +89,6 @@
       }
     }
 
-    // Eventos de teclado
     window.addEventListener('keydown', e => {
       if (e.key === 'ArrowRight' || e.key === 'd') teclas.teclaDerecha = true;
       if (e.key === 'ArrowLeft' || e.key === 'a') teclas.teclaIzquierda = true;
@@ -161,21 +100,17 @@
       if (e.key === 'ArrowUp' || e.key === 'Space' || e.key === 'W') teclas.teclaSalto = false;
     });
 
-    // Eventos de botones (para tablets)
     btnDerecha.onclick = () => { teclas.teclaDerecha = true; };
     btnIzquierda.onclick = () => { teclas.teclaIzquierda = true; };
     btnSalto.onclick = () => { teclas.teclaSalto = true; };
 
     function loop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      // Fondo
       ctx.fillStyle = #1a1a2e;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = #2c3e50;
-      ctx.fillRect(0, 340, canvas.width, 60); // Suelo
+      ctx.fillRect(0, 340, canvas.width, 60);
 
-      // Dibujar palabras
       palabras.forEach(p => {
         if (!p.recolectada) {
           ctx.fillStyle = #f1c40f;
@@ -187,23 +122,27 @@
         }
       });
 
-      moverJugador();
-      aplicarGravedad();
-      dibujarJugador();
-      revisarColision();
+      if (teclas.teclaDerecha) jugador.x += jugador.velocidad;
+      if (teclas.teclaIzquierda) jugador.x -= jugador.velocidad;
+      if (teclas.teclaSalto && jugador.enSuelo) { jugador.y -= 15; jugador.enSuelo = false; teclas.teclaSalto = false; }
+      if (jugador.y < 300) jugador.y += 0.8; else { jugador.y = 300; jugador.enSuelo = true; }
 
+      // Dibujar jugador
+      ctx.fillStyle = #e67e22;
+      ctx.fillRect(jugador.x, jugador.y, jugador.ancho, jugador.alto);
+      ctx.fillStyle = #c0392b;
+      ctx.beginPath();
+      ctx.arc(jugador.x + 20, jugador.y - 10, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      revisarColision();
       requestAnimationFrame(loop);
     }
 
-    // Iniciar bucle principal después de la primera interacción del usuario
     let juegoIniciado = false;
     window.addEventListener('click', () => {
-      if (!juegoIniciado) {
-        juegoIniciado = true;
-        loop();
-      }
+      if (!juegoIniciado) { juegoIniciado = true; loop(); }
     }, { once: true });
-    // Fallback por si no hace click enseguida
     setTimeout(() => { if(!juegoIniciado) { loop(); juegoIniciado = true; } }, 2000);
 
   </script>

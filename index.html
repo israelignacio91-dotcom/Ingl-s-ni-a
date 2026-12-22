@@ -70,6 +70,23 @@
       cursor: grabbing;
     }
 
+    /* Friendly fallback if WebGL or Three.js fails */
+    #errorFallback {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #0b1120;
+      text-align: center;
+    }
+
+    #errorFallback.show {
+      display: flex;
+    }
+
     /* Damage red vignette */
     #hurtVignette {
       position: fixed;
@@ -105,13 +122,33 @@
       pointer-events: none;
     }
 
+    .enemy-alert {
+      display: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      line-height: 22px;
+      text-align: center;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.95);
+      border: 2px solid #fef08a;
+      margin-bottom: 1px;
+    }
+
+    .enemy-alert.show {
+      display: block;
+    }
+
     .enemy-hp-label {
       font-size: 0.68rem;
       font-weight: 800;
       color: #fff;
       text-shadow: 0 2px 6px rgba(0,0,0,0.95);
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255,255,255,0.24);
       border-radius: 999px;
       padding: 1px 7px;
     }
@@ -122,11 +159,11 @@
     }
 
     .enemy-hp-track {
-      width: 58px;
+      width: 60px;
       height: 6px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255,255,255,0.38);
       overflow: hidden;
     }
 
@@ -143,7 +180,7 @@
     .float-dmg {
       position: absolute;
       transform: translate(-50%, -50%);
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 900;
       color: #fef08a;
       text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 0 10px rgba(245,158,11,0.65);
@@ -152,9 +189,9 @@
     }
 
     .float-dmg.crit {
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       color: #fb7185;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 14px rgba(244,63,94,0.8);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 14px rgba(244,63,94,0.85);
     }
 
     .float-dmg.heal {
@@ -257,8 +294,8 @@
       gap: 4px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(244, 63, 94, 0.42);
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(244, 63, 94, 0.45);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
@@ -294,7 +331,7 @@
     }
 
     .sword-pill {
-      border-color: rgba(56, 189, 248, 0.45);
+      border-color: rgba(56, 189, 248, 0.55);
       color: #e0f2fe;
     }
 
@@ -332,8 +369,8 @@
       width: 112px;
       height: 112px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.76);
-      border: 2px solid rgba(250, 204, 21, 0.42);
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid rgba(250, 204, 21, 0.45);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
@@ -405,7 +442,7 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.74);
       border: 1px solid rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -573,7 +610,7 @@
       cursor: pointer;
     }
 
-    /* Mobile Touch Controls */
+    /* Mobile & Desktop Touch Controls */
     .touch-controls {
       position: fixed;
       bottom: max(16px, env(safe-area-inset-bottom));
@@ -630,7 +667,7 @@
       height: 54px;
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.35);
-      background: rgba(56, 189, 248, 0.7);
+      background: rgba(56, 189, 248, 0.72);
       color: #fff;
       font-size: 0.65rem;
       font-weight: 800;
@@ -684,8 +721,8 @@
     .attack-btn {
       grid-column: 1 / span 2;
       grid-row: 2;
-      width: 90px;
-      height: 90px;
+      width: 92px;
+      height: 92px;
       border-radius: 50%;
       border: 2.5px solid #fef08a;
       background: radial-gradient(circle at 35% 28%, #fb923c, #dc2626);
@@ -703,7 +740,7 @@
     }
 
     .attack-btn .sword-ico {
-      font-size: 1.55rem;
+      font-size: 1.6rem;
       line-height: 1;
     }
 
@@ -713,16 +750,16 @@
       animation: none;
     }
 
-    /* Splash Screen */
+    /* Splash Screen — semi-transparent so Hero + Sword + Enemies shine clearly behind */
     #startScreen {
       position: fixed;
       inset: 0;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      padding: 20px;
+      padding: 20px 20px max(26px, env(safe-area-inset-bottom));
       z-index: 50;
-      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.16), rgba(15, 23, 42, 0.68));
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.05) 0%, rgba(15, 23, 42, 0.18) 55%, rgba(15, 23, 42, 0.68) 100%);
       transition: opacity 0.4s ease, visibility 0.4s ease;
     }
 
@@ -735,12 +772,12 @@
     .start-card {
       width: 100%;
       max-width: 470px;
-      padding: 28px 24px;
+      padding: 22px 22px 20px;
       border-radius: 26px;
       background: rgba(15, 23, 42, 0.78);
-      border: 1.5px solid rgba(250, 204, 21, 0.38);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(250, 204, 21, 0.42);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
       text-align: center;
     }
@@ -756,12 +793,12 @@
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .start-card h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.7rem, 4.6vw, 2.3rem);
+      margin: 0 0 6px;
+      font-size: clamp(1.55rem, 4.4vw, 2.15rem);
       font-weight: 900;
       background: linear-gradient(135deg, #ffffff, #fef08a);
       -webkit-background-clip: text;
@@ -770,33 +807,33 @@
     }
 
     .start-card p {
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       color: #e2e8f0;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      line-height: 1.42;
+      line-height: 1.4;
     }
 
     .saved-progress {
-      margin-bottom: 14px;
-      padding: 8px 12px;
+      margin-bottom: 12px;
+      padding: 7px 12px;
       border-radius: 12px;
       background: rgba(34, 197, 94, 0.16);
       border: 1px solid rgba(34, 197, 94, 0.45);
       color: #bbf7d0;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       display: none;
     }
 
     .play-btn {
       width: 100%;
-      padding: 14px 26px;
+      padding: 13px 26px;
       border-radius: 16px;
       border: none;
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #fff;
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 6px 0 #9a3412, 0 14px 32px rgba(234, 88, 12, 0.45);
@@ -808,10 +845,10 @@
     }
 
     .start-hint {
-      margin-top: 13px;
-      font-size: 0.75rem;
+      margin-top: 11px;
+      font-size: 0.74rem;
       color: #cbd5e1;
-      line-height: 1.45;
+      line-height: 1.42;
     }
 
     /* Modals */
@@ -1117,7 +1154,7 @@
       .hud-btn { height: 30px; padding: 0 8px; font-size: 0.7rem; }
       .joystick-zone { width: 102px; height: 102px; }
       .joystick-knob { width: 42px; height: 42px; }
-      .attack-btn { width: 82px; height: 82px; }
+      .attack-btn { width: 84px; height: 84px; }
       .jump-btn { width: 62px; height: 62px; font-size: 0.68rem; }
       .sprint-btn { width: 48px; height: 48px; }
       #hintBanner { display: none; }
@@ -1126,6 +1163,12 @@
 </head>
 <body>
   <div id="canvasWrap"></div>
+  <div id="errorFallback">
+    <div class="start-card">
+      <h2 style="color:#facc15;margin-top:0;">No se pudo iniciar el motor 3D</h2>
+      <p id="errorFallbackMsg">Verifica tu conexión a internet (para cargar Three.js) o que tu navegador tenga WebGL activado.</p>
+    </div>
+  </div>
   <div id="hurtVignette"></div>
   <div id="worldOverlay"></div>
   <div id="screenFade">Viajando...</div>
@@ -1170,7 +1213,7 @@
   </div>
 
   <button id="btnAutoWalk" aria-label="Auto-caminar">Auto-caminar ▶</button>
-  <div id="hintBanner">⚔️ F / Clic: Atacar · Espacio: Saltar · Q/E: Cámara · M: Mapa · P: Pasaporte</div>
+  <div id="hintBanner">⚔️ F / Clic: Atacar · Espacio: Saltar · Q/E: Cámara · M: Mapa · P: Pasaporte · Esc: Cerrar</div>
 
   <!-- Toast Banner -->
   <div id="toastBanner"></div>
@@ -1188,7 +1231,7 @@
     <div class="wc-ex" id="wcEx">Every step starts a new adventure.<span>Cada paso inicia una nueva aventura.</span></div>
   </div>
 
-  <!-- Touch Controls -->
+  <!-- Touch & Desktop Action Controls -->
   <div class="touch-controls">
     <div class="joystick-zone" id="joystickZone" aria-label="Joystick">
       <div class="joystick-knob" id="joystickKnob"></div>
@@ -1203,13 +1246,13 @@
   <!-- Splash Screen -->
   <div id="startScreen">
     <div class="start-card">
-      <div class="start-badge">6 Reinos · 60 Palabras · Combate 3D</div>
+      <div class="start-badge">6 Reinos · 60 Palabras · Espada y Enemigos 3D</div>
       <h1>Aventura 3D:<br>Reinos y Estampas</h1>
-      <p>Explora reinos mágicos, aprende inglés, derrota guardianes con tu espada mejorable, deja tu Estampa Real y camina por el Camino Real.</p>
+      <p>Explora reinos mágicos, aprende inglés, derrota guardianes con tu Espada del Explorador, deja tu Estampa Real y camina por el Camino Real.</p>
       <div class="saved-progress" id="savedProgressNote"></div>
       <button class="play-btn" id="btnPlay">¡Comenzar Aventura!</button>
       <div class="start-hint">
-        PC: WASD / Flechas · Shift correr · Espacio saltar · F/J/X/Clic atacar · Q/E cámara<br />
+        PC: WASD / Flechas · Shift correr · Espacio saltar · F/J/X/Clic atacar · Q/E cámara · Esc cerrar<br />
         Móvil: Joystick izquierdo · ⚔️ Atacar · ↑ Saltar · Arrastra para rotar
       </div>
     </div>
@@ -1300,6 +1343,16 @@
       'use strict';
 
       // =========================================================================
+      // 0. VERIFY THREE.JS & WEBGL
+      // =========================================================================
+      if (typeof THREE === 'undefined') {
+        const fb = document.getElementById('errorFallback');
+        document.getElementById('errorFallbackMsg').textContent = 'No se pudo cargar la librería Three.js desde el CDN. Revisa tu conexión a internet y recarga la página.';
+        fb.classList.add('show');
+        return;
+      }
+
+      // =========================================================================
       // 1. CONSTANTS, REALMS, VOCABULARY, ENEMY DEFINITIONS & SVG EMBLEMS
       // =========================================================================
       const STORAGE_KEY = 'aventura3d_reinos_v2';
@@ -1322,10 +1375,19 @@
       const HEART_SVG = '<svg viewBox="0 0 24 24" fill="#fb7185" stroke="#be123c" stroke-width="1.5"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 
       const SWORD_TIERS = [
-        { name: 'Hierro', minStamps: 0, dmg: 1, bladeHex: 0xcbd5e1, edgeHex: 0x38bdf8, slashHex: 0x7dd3fc, range: 3.8 },
-        { name: 'Plata', minStamps: 2, dmg: 2, bladeHex: 0xe0f2fe, edgeHex: 0x2dd4bf, slashHex: 0x5eead4, range: 4.0 },
-        { name: 'Solar', minStamps: 4, dmg: 2, bladeHex: 0xfde047, edgeHex: 0xf97316, slashHex: 0xfacc15, range: 4.5 },
-        { name: 'Legendaria', minStamps: 6, dmg: 3, bladeHex: 0xf0abfc, edgeHex: 0xfacc15, slashHex: 0xe879f9, range: 4.8 }
+        { name: 'Hierro', minStamps: 0, dmg: 1, bladeHex: 0xdce7f3, edgeHex: 0x38bdf8, slashHex: 0x7dd3fc, range: 4.1 },
+        { name: 'Plata', minStamps: 2, dmg: 2, bladeHex: 0xe0f2fe, edgeHex: 0x2dd4bf, slashHex: 0x5eead4, range: 4.35 },
+        { name: 'Solar', minStamps: 4, dmg: 2, bladeHex: 0xfde047, edgeHex: 0xf97316, slashHex: 0xfacc15, range: 4.75 },
+        { name: 'Legendaria', minStamps: 6, dmg: 3, bladeHex: 0xf5d0fe, edgeHex: 0xfacc15, slashHex: 0xe879f9, range: 5.15 }
+      ];
+
+      // Spawn positions right in the player's opening field of view (outside Sanctuary r=7.5)
+      const ENEMY_SPAWNS = [
+        { x: -8.8, z: -6.5 },   // Enemy 0: front-left immediately visible
+        { x: 8.8, z: -7.5 },    // Enemy 1: front-right immediately visible
+        { x: -15.5, z: -15 },   // Enemy 2: mid-left patrol
+        { x: 15.5, z: -15 },    // Enemy 3: mid-right patrol
+        { x: 0, z: -20 }        // Enemy 4: Guardian Boss straight ahead in front of Royal Seal
       ];
 
       function getSwordTier() {
@@ -1339,17 +1401,17 @@
       const REALMS = [
         {
           id: 'valley', name: 'Valle Esmeralda', enName: 'Emerald Valley', stampName: 'Hoja Esmeralda', stampIcon: 'leaf',
-          color: '#2ecc71', hex: 0x2ecc71, fogColor: 0xcbe8f6, fogDensity: 0.0085,
+          color: '#2ecc71', hex: 0x2ecc71, fogColor: 0xcbe8f6, fogDensity: 0.008,
           skyTop: 0x1d4ed8, skyMid: 0x60a5fa, skyHor: 0xe0f2fe,
           sunColor: 0xfff7dc, sunInt: 1.45, sunPos: [36, 50, 26],
-          hemiSky: 0x93c5fd, hemiGround: 0x3f6212, hemiInt: 0.88,
+          hemiSky: 0x93c5fd, hemiGround: 0x3f6212, hemiInt: 0.9,
           particleColor: 0xfef08a, ambientNotes: [261.63, 329.63, 392.0, 493.88],
           enemies: [
-            { kind: 'slime', en: 'SLIME', es: 'Baba', color: 0x22c55e, speed: 3.2, x: -16, z: 14 },
-            { kind: 'goblin', en: 'GOBLIN', es: 'Duende', color: 0x16a34a, speed: 3.8, x: 18, z: 12 },
-            { kind: 'slime', en: 'SLIME', es: 'Baba', color: 0x4ade80, speed: 3.3, x: -20, z: -12 },
-            { kind: 'goblin', en: 'GOBLIN', es: 'Duende', color: 0x15803d, speed: 3.9, x: 18, z: -16 },
-            { kind: 'golem', en: 'MOSS GOLEM', es: 'Gólem Musgoso', color: 0x4d7c0f, speed: 2.7, x: 0, z: -19, guardian: true }
+            { kind: 'slime', en: 'SLIME', es: 'Baba', color: 0x22c55e, speed: 3.2, x: ENEMY_SPAWNS[0].x, z: ENEMY_SPAWNS[0].z },
+            { kind: 'goblin', en: 'GOBLIN', es: 'Duende', color: 0x16a34a, speed: 3.8, x: ENEMY_SPAWNS[1].x, z: ENEMY_SPAWNS[1].z },
+            { kind: 'slime', en: 'SLIME', es: 'Baba', color: 0x4ade80, speed: 3.3, x: ENEMY_SPAWNS[2].x, z: ENEMY_SPAWNS[2].z },
+            { kind: 'goblin', en: 'GOBLIN', es: 'Duende', color: 0x15803d, speed: 3.9, x: ENEMY_SPAWNS[3].x, z: ENEMY_SPAWNS[3].z },
+            { kind: 'golem', en: 'MOSS GOLEM', es: 'Gólem Musgoso', color: 0x4d7c0f, speed: 2.7, x: ENEMY_SPAWNS[4].x, z: ENEMY_SPAWNS[4].z, guardian: true }
           ],
           pois: [
             { id: 'v_waterfall', name: 'Cascada del Alba', x: -24, z: -6 },
@@ -1371,17 +1433,17 @@
         },
         {
           id: 'dunes', name: 'Dunas Doradas', enName: 'Golden Dunes', stampName: 'Sol del Desierto', stampIcon: 'sun',
-          color: '#f39c12', hex: 0xf39c12, fogColor: 0xfde68a, fogDensity: 0.009,
+          color: '#f39c12', hex: 0xf39c12, fogColor: 0xfde68a, fogDensity: 0.0085,
           skyTop: 0x4c1d95, skyMid: 0xea580c, skyHor: 0xfde68a,
           sunColor: 0xffc875, sunInt: 1.55, sunPos: [-40, 24, -22],
           hemiSky: 0xfdba74, hemiGround: 0x92400e, hemiInt: 0.85,
           particleColor: 0xfde68a, ambientNotes: [220.0, 261.63, 329.63, 415.3],
           enemies: [
-            { kind: 'scorpion', en: 'SCORPION', es: 'Escorpión', color: 0xb45309, speed: 3.6, x: -16, z: 14 },
-            { kind: 'scarab', en: 'SCARAB', es: 'Escarabajo', color: 0xd97706, speed: 3.9, x: 18, z: 10 },
-            { kind: 'scorpion', en: 'SCORPION', es: 'Escorpión', color: 0x92400e, speed: 3.7, x: -20, z: -12 },
-            { kind: 'scarab', en: 'SCARAB', es: 'Escarabajo', color: 0xf59e0b, speed: 4.0, x: 20, z: -14 },
-            { kind: 'mummy', en: 'MUMMY KING', es: 'Momia Real', color: 0xe7e5e4, speed: 2.8, x: 0, z: -19, guardian: true }
+            { kind: 'scorpion', en: 'SCORPION', es: 'Escorpión', color: 0xb45309, speed: 3.6, x: ENEMY_SPAWNS[0].x, z: ENEMY_SPAWNS[0].z },
+            { kind: 'scarab', en: 'SCARAB', es: 'Escarabajo', color: 0xd97706, speed: 3.9, x: ENEMY_SPAWNS[1].x, z: ENEMY_SPAWNS[1].z },
+            { kind: 'scorpion', en: 'SCORPION', es: 'Escorpión', color: 0x92400e, speed: 3.7, x: ENEMY_SPAWNS[2].x, z: ENEMY_SPAWNS[2].z },
+            { kind: 'scarab', en: 'SCARAB', es: 'Escarabajo', color: 0xf59e0b, speed: 4.0, x: ENEMY_SPAWNS[3].x, z: ENEMY_SPAWNS[3].z },
+            { kind: 'mummy', en: 'MUMMY KING', es: 'Momia Real', color: 0xe7e5e4, speed: 2.8, x: ENEMY_SPAWNS[4].x, z: ENEMY_SPAWNS[4].z, guardian: true }
           ],
           pois: [
             { id: 'd_oasis', name: 'Oasis Espejismo', x: 24, z: 8 },
@@ -1403,17 +1465,17 @@
         },
         {
           id: 'forest', name: 'Bosque Encantado', enName: 'Enchanted Forest', stampName: 'Luna Silvestre', stampIcon: 'moon',
-          color: '#a855f7', hex: 0xa855f7, fogColor: 0x241646, fogDensity: 0.011,
+          color: '#a855f7', hex: 0xa855f7, fogColor: 0x241646, fogDensity: 0.01,
           skyTop: 0x090418, skyMid: 0x2e1065, skyHor: 0x581c87,
-          sunColor: 0xc4b5fd, sunInt: 0.85, sunPos: [-26, 44, -26],
-          hemiSky: 0xa78bfa, hemiGround: 0x0f172a, hemiInt: 0.72,
+          sunColor: 0xc4b5fd, sunInt: 0.9, sunPos: [-26, 44, -26],
+          hemiSky: 0xa78bfa, hemiGround: 0x0f172a, hemiInt: 0.78,
           particleColor: 0xbef264, ambientNotes: [196.0, 233.08, 293.66, 392.0],
           enemies: [
-            { kind: 'imp', en: 'SPORE IMP', es: 'Duende Seta', color: 0xa855f7, speed: 3.5, x: -16, z: 14 },
-            { kind: 'wisp', en: 'SHADOW WISP', es: 'Espectro', color: 0x6366f1, speed: 3.7, x: 18, z: 12 },
-            { kind: 'imp', en: 'SPORE IMP', es: 'Duende Seta', color: 0xc084fc, speed: 3.6, x: -18, z: -12 },
-            { kind: 'wisp', en: 'SHADOW WISP', es: 'Espectro', color: 0x818cf8, speed: 3.8, x: 19, z: -14 },
-            { kind: 'treant', en: 'DARK TREANT', es: 'Árbol Sombrío', color: 0x581c87, speed: 2.6, x: 0, z: -19, guardian: true }
+            { kind: 'imp', en: 'SPORE IMP', es: 'Duende Seta', color: 0xa855f7, speed: 3.5, x: ENEMY_SPAWNS[0].x, z: ENEMY_SPAWNS[0].z },
+            { kind: 'wisp', en: 'SHADOW WISP', es: 'Espectro', color: 0x6366f1, speed: 3.7, x: ENEMY_SPAWNS[1].x, z: ENEMY_SPAWNS[1].z },
+            { kind: 'imp', en: 'SPORE IMP', es: 'Duende Seta', color: 0xc084fc, speed: 3.6, x: ENEMY_SPAWNS[2].x, z: ENEMY_SPAWNS[2].z },
+            { kind: 'wisp', en: 'SHADOW WISP', es: 'Espectro', color: 0x818cf8, speed: 3.8, x: ENEMY_SPAWNS[3].x, z: ENEMY_SPAWNS[3].z },
+            { kind: 'treant', en: 'DARK TREANT', es: 'Árbol Sombrío', color: 0x581c87, speed: 2.6, x: ENEMY_SPAWNS[4].x, z: ENEMY_SPAWNS[4].z, guardian: true }
           ],
           pois: [
             { id: 'f_tree', name: 'Árbol Ancestral', x: -24, z: -10 },
@@ -1435,17 +1497,17 @@
         },
         {
           id: 'coast', name: 'Costa Coralina', enName: 'Coral Coast', stampName: 'Ancla de Coral', stampIcon: 'anchor',
-          color: '#06b6d4', hex: 0x06b6d4, fogColor: 0xbae6fd, fogDensity: 0.008,
+          color: '#06b6d4', hex: 0x06b6d4, fogColor: 0xbae6fd, fogDensity: 0.0075,
           skyTop: 0x0284c7, skyMid: 0x38bdf8, skyHor: 0xfef9c3,
           sunColor: 0xfffef0, sunInt: 1.5, sunPos: [34, 48, 22],
-          hemiSky: 0x7dd3fc, hemiGround: 0xd6a569, hemiInt: 0.9,
+          hemiSky: 0x7dd3fc, hemiGround: 0xd6a569, hemiInt: 0.92,
           particleColor: 0xe0f2fe, ambientNotes: [293.66, 369.99, 440.0, 554.37],
           enemies: [
-            { kind: 'crab', en: 'RED CRAB', es: 'Cangrejo', color: 0xef4444, speed: 3.6, x: -16, z: 14 },
-            { kind: 'puffer', en: 'PUFFERFISH', es: 'Pez Globo', color: 0xf59e0b, speed: 3.4, x: 18, z: 12 },
-            { kind: 'crab', en: 'RED CRAB', es: 'Cangrejo', color: 0xdc2626, speed: 3.7, x: -19, z: -12 },
-            { kind: 'puffer', en: 'PUFFERFISH', es: 'Pez Globo', color: 0xfbbf24, speed: 3.5, x: 19, z: -14 },
-            { kind: 'kraken', en: 'CORAL KRAKEN', es: 'Kraken Coral', color: 0x0891b2, speed: 2.7, x: 0, z: -19, guardian: true }
+            { kind: 'crab', en: 'RED CRAB', es: 'Cangrejo', color: 0xef4444, speed: 3.6, x: ENEMY_SPAWNS[0].x, z: ENEMY_SPAWNS[0].z },
+            { kind: 'puffer', en: 'PUFFERFISH', es: 'Pez Globo', color: 0xf59e0b, speed: 3.4, x: ENEMY_SPAWNS[1].x, z: ENEMY_SPAWNS[1].z },
+            { kind: 'crab', en: 'RED CRAB', es: 'Cangrejo', color: 0xdc2626, speed: 3.7, x: ENEMY_SPAWNS[2].x, z: ENEMY_SPAWNS[2].z },
+            { kind: 'puffer', en: 'PUFFERFISH', es: 'Pez Globo', color: 0xfbbf24, speed: 3.5, x: ENEMY_SPAWNS[3].x, z: ENEMY_SPAWNS[3].z },
+            { kind: 'kraken', en: 'CORAL KRAKEN', es: 'Kraken Coral', color: 0x0891b2, speed: 2.7, x: ENEMY_SPAWNS[4].x, z: ENEMY_SPAWNS[4].z, guardian: true }
           ],
           pois: [
             { id: 'c_lighthouse', name: 'Faro del Horizonte', x: -24, z: -12 },
@@ -1467,17 +1529,17 @@
         },
         {
           id: 'frost', name: 'Cumbre Helada', enName: 'Frost Summit', stampName: 'Estrella Polar', stampIcon: 'star',
-          color: '#60a5fa', hex: 0x60a5fa, fogColor: 0xdbeafe, fogDensity: 0.009,
+          color: '#60a5fa', hex: 0x60a5fa, fogColor: 0xdbeafe, fogDensity: 0.0085,
           skyTop: 0x1e3a8a, skyMid: 0x60a5fa, skyHor: 0xf1f5f9,
           sunColor: 0xf8fafc, sunInt: 1.38, sunPos: [28, 42, -30],
           hemiSky: 0xe0f2fe, hemiGround: 0x64748b, hemiInt: 0.92,
           particleColor: 0xffffff, ambientNotes: [246.94, 329.63, 369.99, 493.88],
           enemies: [
-            { kind: 'frostslime', en: 'FROST SLIME', es: 'Baba de Hielo', color: 0x38bdf8, speed: 3.4, x: -16, z: 14 },
-            { kind: 'wolf', en: 'ICE WOLF', es: 'Lobo de Hielo', color: 0x94a3b8, speed: 4.0, x: 18, z: 12 },
-            { kind: 'frostslime', en: 'FROST SLIME', es: 'Baba de Hielo', color: 0x60a5fa, speed: 3.5, x: -19, z: -12 },
-            { kind: 'wolf', en: 'ICE WOLF', es: 'Lobo de Hielo', color: 0xcbd5e1, speed: 4.0, x: 19, z: -14 },
-            { kind: 'yeti', en: 'YETI', es: 'Yeti', color: 0xe2e8f0, speed: 2.9, x: 0, z: -19, guardian: true }
+            { kind: 'frostslime', en: 'FROST SLIME', es: 'Baba de Hielo', color: 0x38bdf8, speed: 3.4, x: ENEMY_SPAWNS[0].x, z: ENEMY_SPAWNS[0].z },
+            { kind: 'wolf', en: 'ICE WOLF', es: 'Lobo de Hielo', color: 0x94a3b8, speed: 4.0, x: ENEMY_SPAWNS[1].x, z: ENEMY_SPAWNS[1].z },
+            { kind: 'frostslime', en: 'FROST SLIME', es: 'Baba de Hielo', color: 0x60a5fa, speed: 3.5, x: ENEMY_SPAWNS[2].x, z: ENEMY_SPAWNS[2].z },
+            { kind: 'wolf', en: 'ICE WOLF', es: 'Lobo de Hielo', color: 0xcbd5e1, speed: 4.0, x: ENEMY_SPAWNS[3].x, z: ENEMY_SPAWNS[3].z },
+            { kind: 'yeti', en: 'YETI', es: 'Yeti', color: 0xe2e8f0, speed: 2.9, x: ENEMY_SPAWNS[4].x, z: ENEMY_SPAWNS[4].z, guardian: true }
           ],
           pois: [
             { id: 'fr_bridge', name: 'Puente Glacial', x: -24, z: 8 },
@@ -1499,17 +1561,17 @@
         },
         {
           id: 'citadel', name: 'Ciudadela Celeste', enName: 'Sky Citadel', stampName: 'Corona Celeste', stampIcon: 'crown',
-          color: '#facc15', hex: 0xfacc15, fogColor: 0x3b1d6a, fogDensity: 0.0075,
+          color: '#facc15', hex: 0xfacc15, fogColor: 0x3b1d6a, fogDensity: 0.007,
           skyTop: 0x0f0728, skyMid: 0x581c87, skyHor: 0xf59e0b,
           sunColor: 0xfde68a, sunInt: 1.4, sunPos: [-32, 34, 24],
           hemiSky: 0xd8b4fe, hemiGround: 0x312e81, hemiInt: 0.88,
           particleColor: 0xfacc15, ambientNotes: [261.63, 329.63, 440.0, 523.25],
           enemies: [
-            { kind: 'drone', en: 'SKY DRONE', es: 'Dron Celeste', color: 0xfacc15, speed: 3.7, x: -16, z: 14 },
-            { kind: 'knight', en: 'CLOUD KNIGHT', es: 'Guardia Nube', color: 0x60a5fa, speed: 3.8, x: 18, z: 12 },
-            { kind: 'drone', en: 'SKY DRONE', es: 'Dron Celeste', color: 0xfbbf24, speed: 3.8, x: -19, z: -12 },
-            { kind: 'knight', en: 'CLOUD KNIGHT', es: 'Guardia Nube', color: 0x93c5fd, speed: 3.9, x: 19, z: -14 },
-            { kind: 'sentinel', en: 'SOLAR SENTINEL', es: 'Centinela Solar', color: 0xf59e0b, speed: 2.9, x: 0, z: -19, guardian: true }
+            { kind: 'drone', en: 'SKY DRONE', es: 'Dron Celeste', color: 0xfacc15, speed: 3.7, x: ENEMY_SPAWNS[0].x, z: ENEMY_SPAWNS[0].z },
+            { kind: 'knight', en: 'CLOUD KNIGHT', es: 'Guardia Nube', color: 0x60a5fa, speed: 3.8, x: ENEMY_SPAWNS[1].x, z: ENEMY_SPAWNS[1].z },
+            { kind: 'drone', en: 'SKY DRONE', es: 'Dron Celeste', color: 0xfbbf24, speed: 3.8, x: ENEMY_SPAWNS[2].x, z: ENEMY_SPAWNS[2].z },
+            { kind: 'knight', en: 'CLOUD KNIGHT', es: 'Guardia Nube', color: 0x93c5fd, speed: 3.9, x: ENEMY_SPAWNS[3].x, z: ENEMY_SPAWNS[3].z },
+            { kind: 'sentinel', en: 'SOLAR SENTINEL', es: 'Centinela Solar', color: 0xf59e0b, speed: 2.9, x: ENEMY_SPAWNS[4].x, z: ENEMY_SPAWNS[4].z, guardian: true }
           ],
           pois: [
             { id: 'ci_plaza', name: 'Plaza Estelar', x: -24, z: -6 },
@@ -1550,7 +1612,8 @@
         wordsSinceHeal: 0,
         muted: false,
         started: false,
-        gameOver: false
+        gameOver: false,
+        sealLockedNotified: false
       };
 
       function loadState() {
@@ -1688,7 +1751,7 @@
       }
 
       // =========================================================================
-      // 4. PROCEDURAL CANVAS TEXTURES
+      // 4. PROCEDURAL CANVAS TEXTURES & LIVE 3D BADGE HELPERS
       // =========================================================================
       function makeNoiseTex(base, dots, rep = 10, lines = false) {
         const c = document.createElement('canvas');
@@ -1715,32 +1778,53 @@
         return t;
       }
 
-      function makeBadgeSprite(text, strokeColor = '#facc15', w = 360, h = 80) {
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
+      function drawBadgeCanvas(c, text, strokeColor) {
+        const w = c.width, h = c.height;
         const g = c.getContext('2d');
-        g.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        g.clearRect(0, 0, w, h);
+        g.fillStyle = 'rgba(15, 23, 42, 0.9)';
         g.strokeStyle = strokeColor;
         g.lineWidth = 5;
         g.beginPath();
-        const r = 26;
+        const r = 24;
         g.moveTo(r + 10, 10);
         g.arcTo(w - 10, 10, w - 10, h - 10, r);
         g.arcTo(w - 10, h - 10, 10, h - 10, r);
         g.arcTo(10, h - 10, 10, 10, r);
         g.arcTo(10, 10, w - 10, 10, r);
         g.closePath();
-        g.fill(); g.stroke();
-        g.font = '800 30px Inter, Segoe UI, sans-serif';
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillStyle = '#fff';
-        g.fillText(text, w / 2, h / 2 + 2);
+        g.fill();
+        g.stroke();
+        g.font = '800 28px Inter, Segoe UI, system-ui, sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillStyle = '#ffffff';
+        g.fillText(text, w / 2, h / 2 + 1);
+      }
+
+      function makeBadgeSprite(text, strokeColor = '#facc15', w = 360, h = 80, depthTest = false) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        drawBadgeCanvas(c, text, strokeColor);
         const tex = new THREE.CanvasTexture(c);
         tex.encoding = THREE.sRGBEncoding;
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest }));
         sp.scale.set(w / 100, h / 100, 1);
-        sp.renderOrder = 10;
+        sp.renderOrder = depthTest ? 2 : 10;
+        sp.userData = { canvas: c, text, strokeColor };
         return sp;
+      }
+
+      function updateBadgeSprite(sprite, text, strokeColor) {
+        if (!sprite || !sprite.userData || !sprite.userData.canvas) return;
+        if (sprite.userData.text === text && sprite.userData.strokeColor === strokeColor) return;
+        drawBadgeCanvas(sprite.userData.canvas, text, strokeColor);
+        sprite.userData.text = text;
+        sprite.userData.strokeColor = strokeColor;
+        if (sprite.material && sprite.material.map) {
+          sprite.material.map.needsUpdate = true;
+        }
       }
 
       const TEX = {
@@ -1752,11 +1836,18 @@
         road: makeNoiseTex('#9a968e', ['#85817a', '#b3afa7', '#736f68'], 4, true),
         wood: makeNoiseTex('#8b5a2b', ['#6e431c', '#a6703d'], 2, true)
       };
+      const SHARED_TEXTURES = new Set(Object.values(TEX));
 
       // =========================================================================
-      // 5. THREE.JS SCENE, SKY, LIGHTS & PLAYER + SWORD
+      // 5. THREE.JS SCENE, SKY, LIGHTS & HERO + HEROIC 3D SWORD
       // =========================================================================
-      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      } catch (err) {
+        document.getElementById('errorFallback').classList.add('show');
+        return;
+      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
@@ -1766,7 +1857,7 @@
 
       const scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(REALMS[0].fogColor, REALMS[0].fogDensity);
-      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 320);
+      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 340);
 
       const skyUniforms = {
         topColor: { value: new THREE.Color(REALMS[0].skyTop) },
@@ -1774,7 +1865,7 @@
         horizonColor: { value: new THREE.Color(REALMS[0].skyHor) }
       };
       scene.add(new THREE.Mesh(
-        new THREE.SphereGeometry(210, 32, 18),
+        new THREE.SphereGeometry(220, 32, 18),
         new THREE.ShaderMaterial({
           uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false,
           vertexShader: 'varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
@@ -1784,19 +1875,27 @@
 
       const hemiLight = new THREE.HemisphereLight(REALMS[0].hemiSky, REALMS[0].hemiGround, REALMS[0].hemiInt);
       scene.add(hemiLight);
+
       const sunLight = new THREE.DirectionalLight(REALMS[0].sunColor, REALMS[0].sunInt);
       sunLight.castShadow = true;
       sunLight.shadow.mapSize.set(1024, 1024);
-      sunLight.shadow.camera.near = 5; sunLight.shadow.camera.far = 160;
+      sunLight.shadow.camera.near = 4;
+      sunLight.shadow.camera.far = 160;
       const shD = 42;
-      sunLight.shadow.camera.left = -shD; sunLight.shadow.camera.right = shD;
-      sunLight.shadow.camera.top = shD; sunLight.shadow.camera.bottom = -shD;
+      sunLight.shadow.camera.left = -shD;
+      sunLight.shadow.camera.right = shD;
+      sunLight.shadow.camera.top = shD;
+      sunLight.shadow.camera.bottom = -shD;
+      sunLight.position.set(...REALMS[0].sunPos);
       scene.add(sunLight);
+      // Dynamic shadow target attached to scene so shadows follow player on Camino Real!
+      scene.add(sunLight.target);
 
+      const sunOffset = new THREE.Vector3(...REALMS[0].sunPos);
       const worldGroup = new THREE.Group();
       scene.add(worldGroup);
 
-      // Articulated Player + 3D Sword
+      // Articulated Player + Heroic 3D Sword (unmistakably visible from behind & orbit)
       const playerGroup = new THREE.Group();
       const playerVisual = new THREE.Group();
       playerGroup.add(playerVisual);
@@ -1811,32 +1910,54 @@
       const legR = legL.clone(); legR.position.x = 0.22;
 
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.88, 0.52), pTunic); torso.position.y = 1.16; torso.castShadow = true;
-      const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.3), pPack); backpack.position.set(0, 1.18, -0.38); backpack.castShadow = true;
+      const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 0.3), pPack); backpack.position.set(0, 1.18, -0.38); backpack.castShadow = true;
       const scarf = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.56, 0.08), new THREE.MeshStandardMaterial({ color: 0xef4444 })); scarf.position.set(0.14, 1.32, -0.35);
 
       const armL = new THREE.Group(); armL.position.set(-0.56, 1.46, 0);
       const al = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.66, 0.22), pTunic); al.position.y = -0.3; al.castShadow = true; armL.add(al);
 
-      const armR = new THREE.Group(); armR.position.set(0.56, 1.46, 0);
-      const ar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.66, 0.22), pTunic); ar.position.y = -0.3; ar.castShadow = true; armR.add(ar);
+      // Right arm angled outward & slightly forward so the sword sticks out diagonally in silhouette
+      const armR = new THREE.Group();
+      armR.position.set(0.6, 1.46, 0.06);
+      armR.rotation.set(-0.22, 0, 0.58);
+      const ar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.68, 0.24), pTunic); ar.position.y = -0.3; ar.castShadow = true; armR.add(ar);
 
-      // 3D Sword equipped in right hand
+      // Chunky, Heroic 3D Sword (Espada del Explorador)
       const swordGroup = new THREE.Group();
-      swordGroup.position.set(0, -0.58, 0.14);
-      swordGroup.rotation.x = Math.PI * 0.42;
-      const swordGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.36, 8), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
-      const swordPommel = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7 }));
-      swordPommel.position.y = -0.2;
-      const swordGuard = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.09, 0.14), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8 }));
-      swordGuard.position.y = 0.2;
-      const swordBladeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, emissive: 0x38bdf8, emissiveIntensity: 0.22, metalness: 0.85, roughness: 0.2 });
-      const swordBlade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.55, 0.04), swordBladeMat);
-      swordBlade.position.y = 1.02;
+      swordGroup.position.set(0.08, -0.58, 0.18);
+      swordGroup.rotation.set(Math.PI * 0.34, 0, -0.38);
+
+      const swordGrip = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.065, 0.065, 0.44, 8),
+        new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 })
+      );
+      const swordPommelMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.45, metalness: 0.85, roughness: 0.2 });
+      const swordPommel = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), swordPommelMat);
+      swordPommel.position.y = -0.25;
+
+      const swordGuardMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.88, roughness: 0.22 });
+      const swordGuard = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.18), swordGuardMat);
+      swordGuard.position.y = 0.24;
+      swordGuard.castShadow = true;
+
+      const swordBladeMat = new THREE.MeshStandardMaterial({
+        color: 0xdce7f3, emissive: 0x38bdf8, emissiveIntensity: 0.38, metalness: 0.85, roughness: 0.18
+      });
+      const swordBlade = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.35, 0.08), swordBladeMat);
+      swordBlade.position.y = 1.44;
       swordBlade.castShadow = true;
-      const swordTip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.3, 4), swordBladeMat);
-      swordTip.position.y = 1.92;
+
+      // Glowing bright cyan/gold edge strip for unmistakable readability
+      const swordGlowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
+      const swordGlowCore = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.28, 0.105), swordGlowMat);
+      swordGlowCore.position.y = 1.44;
+
+      const swordTip = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 4), swordBladeMat);
+      swordTip.position.y = 2.82;
       swordTip.rotation.y = Math.PI / 4;
-      swordGroup.add(swordGrip, swordPommel, swordGuard, swordBlade, swordTip);
+      swordTip.castShadow = true;
+
+      swordGroup.add(swordGrip, swordPommel, swordGuard, swordBlade, swordGlowCore, swordTip);
       armR.add(swordGroup);
 
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.64, 0.62), pSkin); head.position.y = 1.98; head.castShadow = true;
@@ -1859,7 +1980,8 @@
         const tier = getSwordTier();
         swordBladeMat.color.setHex(tier.bladeHex);
         swordBladeMat.emissive.setHex(tier.edgeHex);
-        swordBladeMat.emissiveIntensity = tier.dmg >= 3 ? 0.65 : tier.dmg >= 2 ? 0.42 : 0.22;
+        swordBladeMat.emissiveIntensity = tier.dmg >= 3 ? 0.72 : tier.dmg >= 2 ? 0.52 : 0.36;
+        swordGlowMat.color.setHex(tier.edgeHex);
         document.getElementById('hudSword').textContent = `⚔️ ${tier.name} · ${tier.dmg}`;
       }
 
@@ -1872,7 +1994,7 @@
       };
 
       // =========================================================================
-      // 6. WORLD OBJECTS & BIOME ENEMY MESH BUILDER
+      // 6. WORLD OBJECTS, MEMORY DISPOSAL & BIOME ENEMY MESH BUILDER
       // =========================================================================
       let activeCrystals = [];
       let activePois = [];
@@ -1886,7 +2008,6 @@
       let ambientPts = null;
       let shakeIntensity = 0;
 
-      // Footprint pool on Camino Real
       const FOOTPRINT_POOL = 24;
       const footprints = [];
       let fpIdx = 0, fpTimer = 0, fpSide = 1;
@@ -1895,11 +2016,32 @@
           new THREE.CircleGeometry(0.4, 14),
           new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0 })
         );
-        m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m);
+        m.rotation.x = -Math.PI / 2;
+        m.visible = false;
+        scene.add(m);
         footprints.push({ mesh: m, life: 0 });
       }
 
-      function clearGroup(g) { while (g.children.length > 0) g.remove(g.children[0]); }
+      function disposeObject3D(obj) {
+        obj.traverse((child) => {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((m) => {
+              if (m.map && !SHARED_TEXTURES.has(m.map)) m.map.dispose();
+              m.dispose();
+            });
+          }
+        });
+      }
+
+      function clearGroup(g) {
+        while (g.children.length > 0) {
+          const ch = g.children[0];
+          disposeObject3D(ch);
+          g.remove(ch);
+        }
+      }
 
       function applyAtmosphere(r) {
         skyUniforms.topColor.value.setHex(r.skyTop);
@@ -1909,82 +2051,109 @@
         scene.fog.density = r.fogDensity;
         sunLight.color.setHex(r.sunColor);
         sunLight.intensity = r.sunInt;
-        sunLight.position.set(...r.sunPos);
+        sunOffset.set(...r.sunPos);
         hemiLight.color.setHex(r.hemiSky);
         hemiLight.groundColor.setHex(r.hemiGround);
         hemiLight.intensity = r.hemiInt;
       }
 
+      const tmpColorA = new THREE.Color();
+      const tmpColorB = new THREE.Color();
       function blendAtmosphere(rA, rB, t) {
-        const l = (a, b) => new THREE.Color(a).lerp(new THREE.Color(b), t);
-        skyUniforms.topColor.value.copy(l(rA.skyTop, rB.skyTop));
-        skyUniforms.midColor.value.copy(l(rA.skyMid, rB.skyMid));
-        skyUniforms.horizonColor.value.copy(l(rA.skyHor, rB.skyHor));
-        scene.fog.color.copy(l(rA.fogColor, rB.fogColor));
+        const lerpInto = (target, a, b) => {
+          tmpColorA.setHex(a);
+          tmpColorB.setHex(b);
+          target.copy(tmpColorA.lerp(tmpColorB, t));
+        };
+        lerpInto(skyUniforms.topColor.value, rA.skyTop, rB.skyTop);
+        lerpInto(skyUniforms.midColor.value, rA.skyMid, rB.skyMid);
+        lerpInto(skyUniforms.horizonColor.value, rA.skyHor, rB.skyHor);
+        lerpInto(scene.fog.color, rA.fogColor, rB.fogColor);
         scene.fog.density = rA.fogDensity + (rB.fogDensity - rA.fogDensity) * t;
-        sunLight.color.copy(l(rA.sunColor, rB.sunColor));
+        lerpInto(sunLight.color, rA.sunColor, rB.sunColor);
         sunLight.intensity = rA.sunInt + (rB.sunInt - rA.sunInt) * t;
+        // Smooth hemisphere light blending
+        lerpInto(hemiLight.color, rA.hemiSky, rB.hemiSky);
+        lerpInto(hemiLight.groundColor, rA.hemiGround, rB.hemiGround);
+        hemiLight.intensity = rA.hemiInt + (rB.hemiInt - rA.hemiInt) * t;
       }
 
       function createEnemyMesh(def) {
         const root = new THREE.Group();
-        const bodyMat = new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.45, metalness: def.kind === 'drone' ? 0.65 : 0.1 });
+        const bodyMat = new THREE.MeshStandardMaterial({
+          color: def.color,
+          roughness: 0.45,
+          metalness: def.kind === 'drone' ? 0.65 : 0.1
+        });
         const eyeMat = new THREE.MeshBasicMaterial({ color: def.guardian ? 0xfacc15 : 0xffffff });
-        const scale = def.guardian ? 1.58 : 1.0;
+        const scale = def.guardian ? 1.62 : 1.05;
 
         if (def.kind === 'slime' || def.kind === 'frostslime') {
-          const blob = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 12), bodyMat);
-          blob.scale.set(1.1, 0.78, 1.1); blob.position.y = 0.56; blob.castShadow = true;
-          const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-          e1.position.set(-0.24, 0.66, 0.72);
-          const e2 = e1.clone(); e2.position.x = 0.24;
+          const blob = new THREE.Mesh(new THREE.SphereGeometry(0.8, 16, 12), bodyMat);
+          blob.scale.set(1.12, 0.82, 1.12); blob.position.y = 0.6; blob.castShadow = true;
+          const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+          e1.position.set(-0.26, 0.72, 0.76);
+          const e2 = e1.clone(); e2.position.x = 0.26;
           root.add(blob, e1, e2);
         } else if (def.kind === 'crab') {
-          const shell = new THREE.Mesh(new THREE.SphereGeometry(0.65, 14, 10), bodyMat);
-          shell.scale.set(1.3, 0.6, 0.9); shell.position.y = 0.48; shell.castShadow = true;
-          const clawL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.45), bodyMat); clawL.position.set(-0.85, 0.52, 0.4);
-          const clawR = clawL.clone(); clawR.position.x = 0.85;
-          root.add(shell, clawL, clawR);
+          const shell = new THREE.Mesh(new THREE.SphereGeometry(0.68, 14, 10), bodyMat);
+          shell.scale.set(1.3, 0.62, 0.9); shell.position.y = 0.5; shell.castShadow = true;
+          const clawL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.48), bodyMat); clawL.position.set(-0.88, 0.54, 0.42);
+          const clawR = clawL.clone(); clawR.position.x = 0.88;
+          const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), eyeMat); e1.position.set(-0.24, 0.78, 0.48);
+          const e2 = e1.clone(); e2.position.x = 0.24;
+          root.add(shell, clawL, clawR, e1, e2);
         } else if (def.kind === 'scorpion' || def.kind === 'scarab') {
-          const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 1.2), bodyMat); body.position.y = 0.4; body.castShadow = true;
-          const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 1.1, 8), bodyMat);
-          tail.position.set(0, 0.95, -0.55); tail.rotation.x = 0.5;
-          root.add(body, tail);
+          const body = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.52, 1.24), bodyMat); body.position.y = 0.42; body.castShadow = true;
+          const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.24, 1.18, 8), bodyMat);
+          tail.position.set(0, 1.0, -0.56); tail.rotation.x = 0.5;
+          const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), eyeMat); e1.position.set(-0.24, 0.56, 0.64);
+          const e2 = e1.clone(); e2.position.x = 0.24;
+          root.add(body, tail, e1, e2);
         } else if (def.kind === 'puffer' || def.kind === 'drone') {
-          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 14), bodyMat); orb.position.y = 1.35; orb.castShadow = true;
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 8, 20), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-          ring.position.y = 1.35; ring.rotation.x = Math.PI / 2;
-          root.add(orb, ring);
+          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.68, 16, 14), bodyMat); orb.position.y = 1.4; orb.castShadow = true;
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.085, 8, 20), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          ring.position.y = 1.4; ring.rotation.x = Math.PI / 2;
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), eyeMat); eye.position.set(0, 1.45, 0.64);
+          root.add(orb, ring, eye);
         } else if (def.kind === 'wisp') {
-          const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.5, 10), bodyMat); cloak.position.y = 1.15; cloak.castShadow = true;
-          const eyes = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), eyeMat); eyes.position.set(0, 1.45, 0.36);
-          root.add(cloak, eyes);
+          const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.64, 1.56, 10), bodyMat); cloak.position.y = 1.2; cloak.castShadow = true;
+          const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), eyeMat); e1.position.set(-0.18, 1.48, 0.34);
+          const e2 = e1.clone(); e2.position.x = 0.18;
+          root.add(cloak, e1, e2);
         } else {
           // Humanoid / Golem / Goblin / Imp / Mummy / Treant / Yeti / Knight / Sentinel / Kraken
-          const h = def.guardian ? 1.35 : 1.0;
-          const torso = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.0 * h, 0.6), bodyMat);
-          torso.position.y = 0.95 * h; torso.castShadow = true;
-          const hd = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.6, 0.6), bodyMat);
-          hd.position.y = 1.75 * h; hd.castShadow = true;
-          const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), eyeMat); e1.position.set(-0.16, 1.78 * h, 0.32);
-          const e2 = e1.clone(); e2.position.x = 0.16;
+          const h = def.guardian ? 1.38 : 1.02;
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.04 * h, 0.62), bodyMat);
+          torso.position.y = 0.96 * h; torso.castShadow = true;
+          const hd = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.62), bodyMat);
+          hd.position.y = 1.78 * h; hd.castShadow = true;
+          const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), eyeMat); e1.position.set(-0.17, 1.8 * h, 0.33);
+          const e2 = e1.clone(); e2.position.x = 0.17;
           root.add(torso, hd, e1, e2);
           if (def.kind === 'imp') {
-            const cap = new THREE.Mesh(new THREE.ConeGeometry(0.82, 0.55, 10), new THREE.MeshStandardMaterial({ color: 0xd946ef, emissive: 0xa855f7, emissiveIntensity: 0.45 }));
-            cap.position.y = 2.2 * h;
+            const cap = new THREE.Mesh(new THREE.ConeGeometry(0.84, 0.56, 10), new THREE.MeshStandardMaterial({ color: 0xd946ef, emissive: 0xa855f7, emissiveIntensity: 0.45 }));
+            cap.position.y = 2.24 * h;
             root.add(cap);
-          }
-          if (def.guardian) {
-            const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.28, 6), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-            crown.position.y = 2.22 * h;
-            const aura = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.35, 24), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.65, side: THREE.DoubleSide }));
-            aura.rotation.x = -Math.PI / 2; aura.position.y = 0.08;
-            root.add(crown, aura);
           }
         }
 
+        // Guardian Crown + Pulsing Red Aura Ring
+        let auraMesh = null;
+        if (def.guardian) {
+          const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.38, 0.32, 6), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+          crown.position.y = 3.15;
+          auraMesh = new THREE.Mesh(
+            new THREE.RingGeometry(1.1, 1.5, 28),
+            new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+          );
+          auraMesh.rotation.x = -Math.PI / 2;
+          auraMesh.position.y = 0.08;
+          root.add(crown, auraMesh);
+        }
+
         root.scale.setScalar(scale);
-        return { root, bodyMat };
+        return { root, bodyMat, auraMesh };
       }
 
       function addDecorProp(x, z, biomeId) {
@@ -2020,13 +2189,27 @@
         ov.innerHTML = '';
       }
 
+      function refreshSealBadge() {
+        if (!sealLabelSprite || state.mode !== 'realm') return;
+        const r = REALMS[state.currentRealmIdx];
+        const wDone = r.words.filter((w) => state.collectedWords[w.id]).length;
+        if (state.stamps[r.id]) {
+          updateBadgeSprite(sealLabelSprite, '✓ Sellado', '#22c55e');
+        } else if (wDone >= 5) {
+          updateBadgeSprite(sealLabelSprite, '✨ ¡Toca el Sello!', '#facc15');
+        } else {
+          updateBadgeSprite(sealLabelSprite, `🔒 ${wDone}/5 palabras`, r.color);
+        }
+      }
+
       function buildRealmScene(idx) {
         state.mode = 'realm';
         state.autoWalk = false;
+        state.sealLockedNotified = false;
         clearWorldOverlay();
         clearGroup(worldGroup);
         activeCrystals = []; activePois = []; activeEnemies = []; activeHeartOrbs = [];
-        sealBeaconMesh = null; sealLabelSprite = null;
+        sealBeaconMesh = null; sealLabelSprite = null; ambientPts = null;
         footprints.forEach((f) => { f.mesh.visible = false; f.life = 0; });
 
         const r = REALMS[idx];
@@ -2043,7 +2226,7 @@
         road.rotation.x = -Math.PI / 2; road.position.set(0, 0.03, -2); road.receiveShadow = true;
         worldGroup.add(road);
 
-        // Safe Spawn Sanctuary (Fuente de Vida) at (0,0), radius 7.5
+        // Safe Spawn Sanctuary at (0,0), radius 7.5 — compact depth-tested label so Guardian stays visible
         const sanc = new THREE.Mesh(
           new THREE.RingGeometry(SANCTUARY_RADIUS - 0.55, SANCTUARY_RADIUS, 40),
           new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
@@ -2054,8 +2237,9 @@
           new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.12 })
         );
         sancInner.rotation.x = -Math.PI / 2; sancInner.position.y = 0.04;
-        const sancSp = makeBadgeSprite('💚 Santuario (Seguro)', '#34d399', 400, 74);
-        sancSp.position.set(0, 3.6, 0);
+        const sancSp = makeBadgeSprite('💚 Santuario', '#34d399', 260, 62, true);
+        sancSp.position.set(0, 1.35, 6.2);
+        sancSp.scale.set(2.3, 0.55, 1);
         worldGroup.add(sanc, sancInner, sancSp);
 
         // Royal Seal Monument at (0, -26)
@@ -2066,23 +2250,24 @@
           new THREE.MeshStandardMaterial({ color: r.hex, emissive: r.hex, emissiveIntensity: 0.55, roughness: 0.2 })
         );
         sealBeaconMesh.position.set(SEAL_POS.x, 2.1, SEAL_POS.z);
-        sealLabelSprite = makeBadgeSprite('Sello Real', r.color, 360, 74);
-        sealLabelSprite.position.set(SEAL_POS.x, 4.1, SEAL_POS.z);
+        sealLabelSprite = makeBadgeSprite('🔒 0/5 palabras', r.color, 360, 74, false);
+        sealLabelSprite.position.set(SEAL_POS.x, 4.3, SEAL_POS.z);
         worldGroup.add(sealBase, sealBeaconMesh, sealLabelSprite);
+        refreshSealBadge();
 
         // Grand Gate to Camino Real at z = -36
         const archMat = new THREE.MeshStandardMaterial({ map: TEX.marble });
         const gL = new THREE.Mesh(new THREE.BoxGeometry(1.3, 6.2, 1.3), archMat); gL.position.set(-3.4, 3.1, EXIT_Z);
         const gR = gL.clone(); gR.position.x = 3.4;
         const gT = new THREE.Mesh(new THREE.BoxGeometry(8.8, 1.3, 1.6), archMat); gT.position.set(0, 6.3, EXIT_Z);
-        const gSp = makeBadgeSprite(`Camino a ${nextR.name}`, nextR.color, 440, 80); gSp.position.set(0, 7.8, EXIT_Z);
+        const gSp = makeBadgeSprite(`Camino a ${nextR.name}`, nextR.color, 440, 80, false); gSp.position.set(0, 7.9, EXIT_Z);
         worldGroup.add(gL, gR, gT, gSp);
 
-        // Decor props
-        for (let i = 0; i < 28; i++) {
-          const x = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 26);
+        // Decor props kept outside spawn sightlines
+        for (let i = 0; i < 26; i++) {
+          const x = (Math.random() > 0.5 ? 1 : -1) * (12 + Math.random() * 24);
           const z = (Math.random() - 0.5) * 68;
-          if (Math.hypot(x, z) < 10) continue;
+          if (Math.hypot(x, z) < 12) continue;
           addDecorProp(x, z, r.id);
         }
 
@@ -2096,7 +2281,7 @@
           ring.rotation.x = -Math.PI / 2; ring.position.set(poi.x, 0.08, poi.z);
           const prop = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 }));
           prop.position.set(poi.x, 1.6, poi.z);
-          const sp = makeBadgeSprite(found ? `✓ ${poi.name}` : `📍 ${poi.name}`, found ? '#22c55e' : '#38bdf8', 410, 74);
+          const sp = makeBadgeSprite(found ? `✓ ${poi.name}` : `📍 ${poi.name}`, found ? '#22c55e' : '#38bdf8', 410, 74, false);
           sp.position.set(poi.x, 3.6, poi.z);
           worldGroup.add(ring, prop, sp);
           activePois.push({ poi, ring, prop, sp });
@@ -2109,35 +2294,36 @@
           const [wx, wz] = spots[i];
           const g = new THREE.Group();
           const cry = new THREE.Mesh(new THREE.OctahedronGeometry(0.66, 0), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.55, metalness: 0.75, roughness: 0.18 }));
-          const sp = makeBadgeSprite(w.en, '#facc15', 300, 70); sp.position.y = 1.5;
+          const sp = makeBadgeSprite(w.en, '#facc15', 300, 70, false); sp.position.y = 1.5;
           g.add(cry, sp);
           g.position.set(wx, 1.55, wz);
           worldGroup.add(g);
           activeCrystals.push({ word: w, group: g, cry, baseY: 1.55, phase: i * 0.7, collected: false });
         });
 
-        // 4 Regular Enemies + 1 Guardian
+        // 4 Regular Enemies + 1 Guardian Boss positioned right in opening FOV
         const overlay = document.getElementById('worldOverlay');
         r.enemies.forEach((def) => {
-          const { root, bodyMat } = createEnemyMesh(def);
+          const { root, bodyMat, auraMesh } = createEnemyMesh(def);
           root.position.set(def.x, 0, def.z);
           worldGroup.add(root);
 
           const uiEl = document.createElement('div');
           uiEl.className = 'enemy-hp-tag';
           uiEl.style.display = 'none';
-          uiEl.innerHTML = `<div class="enemy-hp-label ${def.guardian ? 'guardian' : ''}">${def.guardian ? '👑 ' : ''}${def.en} · ${def.es}</div>
+          uiEl.innerHTML = `<div class="enemy-alert">!</div>
+            <div class="enemy-hp-label ${def.guardian ? 'guardian' : ''}">${def.guardian ? '👑 ' : ''}${def.en} · ${def.es}</div>
             <div class="enemy-hp-track"><div class="enemy-hp-fill ${def.guardian ? 'guardian' : ''}" style="width:100%"></div></div>`;
           overlay.appendChild(uiEl);
 
           activeEnemies.push({
-            def, root, bodyMat, baseColor: def.color,
+            def, root, bodyMat, auraMesh, baseColor: def.color,
             anchorX: def.x, anchorZ: def.z,
             x: def.x, y: 0, z: def.z, vx: 0, vz: 0,
             hp: def.guardian ? 7 : 3, maxHp: def.guardian ? 7 : 3,
             alive: true, respawnTimer: 0,
             flashTimer: 0, lungeTimer: 0, lungeCd: 0, patrolAngle: Math.random() * Math.PI * 2,
-            uiEl, hpFill: uiEl.querySelector('.enemy-hp-fill')
+            uiEl, alertEl: uiEl.querySelector('.enemy-alert'), hpFill: uiEl.querySelector('.enemy-hp-fill')
           });
         });
 
@@ -2164,9 +2350,14 @@
         state.roadFromIdx = fromIdx;
         state.roadToIdx = toIdx;
         state.autoWalk = false;
+        state.sealLockedNotified = false;
         clearWorldOverlay();
         clearGroup(worldGroup);
         activeCrystals = []; activePois = []; activeEnemies = []; activeHeartOrbs = [];
+        // Nullify references removed from scene
+        sealBeaconMesh = null;
+        sealLabelSprite = null;
+        ambientPts = null;
         footprints.forEach((f) => { f.mesh.visible = false; f.life = 0; });
 
         const rFrom = REALMS[fromIdx];
@@ -2192,7 +2383,7 @@
           }
         }
 
-        const gSp = makeBadgeSprite(`Bienvenido a ${rTo.name}`, rTo.color, 460, 84);
+        const gSp = makeBadgeSprite(`Bienvenido a ${rTo.name}`, rTo.color, 460, 84, false);
         gSp.position.set(0, 5.2, -86);
         worldGroup.add(gSp);
 
@@ -2278,18 +2469,18 @@
         player.hitThisSwing.clear();
         sfx.swordWhoosh();
 
-        // Spawn glowing 3D slash arc mesh
-        const arcRadius = player.comboStep === 3 ? tier.range * 0.92 : tier.range * 0.82;
-        const arcGeo = new THREE.RingGeometry(arcRadius * 0.55, arcRadius, 18, 1, -1.25, 2.5);
+        // Big bright glowing 3D slash arc
+        const arcRadius = player.comboStep === 3 ? tier.range * 0.94 : tier.range * 0.84;
+        const arcGeo = new THREE.RingGeometry(arcRadius * 0.52, arcRadius, 22, 1, -1.35, 2.7);
         const arcMat = new THREE.MeshBasicMaterial({
-          color: tier.slashHex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
+          color: tier.slashHex, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
         });
         const arcMesh = new THREE.Mesh(arcGeo, arcMat);
         arcMesh.rotation.x = -Math.PI / 2;
         arcMesh.rotation.z = player.yaw - Math.PI / 2;
         arcMesh.position.set(player.x, player.y + 1.15, player.z);
         scene.add(arcMesh);
-        activeSlashArcs.push({ mesh: arcMesh, life: 0.22, maxLife: 0.22 });
+        activeSlashArcs.push({ mesh: arcMesh, life: 0.24, maxLife: 0.24 });
       }
 
       function damagePlayer(amount, fromX, fromZ) {
@@ -2299,7 +2490,6 @@
         shakeIntensity = 0.42;
         sfx.playerHurt();
 
-        // Knockback away from enemy
         const dx = player.x - fromX, dz = player.z - fromZ;
         const d = Math.max(0.1, Math.hypot(dx, dz));
         player.vx = (dx / d) * 12;
@@ -2314,6 +2504,7 @@
         updateHeartsUI(true);
         if (state.hp <= 0) {
           state.gameOver = true;
+          clearInputs();
           sfx.gameOver();
           document.getElementById('gameOverModal').classList.add('open');
         }
@@ -2329,20 +2520,58 @@
       }
 
       // =========================================================================
-      // 9. HUD, MODALS (PASSPORT, MAP, VOCAB, GAME OVER, STAMP CEREMONY)
+      // 9. HUD, MODALS HYGIENE & INPUT CLEARING
       // =========================================================================
       const heartsBar = document.getElementById('heartsBar');
       const toastBanner = document.getElementById('toastBanner');
       const wordCard = document.getElementById('wordCard');
       const minimapCtx = document.getElementById('minimapCanvas').getContext('2d');
+      const passportModal = document.getElementById('passportModal');
+      const mapModal = document.getElementById('mapModal');
+      const vocabModal = document.getElementById('vocabModal');
+      const stampCelebration = document.getElementById('stampCelebration');
+      const gameOverModal = document.getElementById('gameOverModal');
       let toastTimer = null, wcTimer = null, lastWord = null;
+
+      const keys = {};
+      let joyActive = false, joyId = null, joyX = 0, joyY = 0;
+      let touchSprint = false;
+      const joyKnob = document.getElementById('joystickKnob');
+      const btnSprint = document.getElementById('btnSprint');
+
+      function clearInputs() {
+        for (const k in keys) keys[k] = false;
+        joyActive = false;
+        joyId = null;
+        joyX = 0;
+        joyY = 0;
+        joyKnob.style.transform = 'translate(0,0)';
+        touchSprint = false;
+        btnSprint.classList.remove('active');
+        document.getElementById('btnJump').classList.remove('active');
+        document.getElementById('btnAttack').classList.remove('active');
+      }
+
+      function closeAllModals() {
+        passportModal.classList.remove('open');
+        mapModal.classList.remove('open');
+        vocabModal.classList.remove('open');
+        stampCelebration.classList.remove('open');
+        document.getElementById('resetConfirm').classList.remove('show');
+      }
+
+      function openModal(modalEl) {
+        closeAllModals();
+        clearInputs();
+        modalEl.classList.add('open');
+      }
 
       function isPaused() {
         return state.gameOver ||
-          document.getElementById('passportModal').classList.contains('open') ||
-          document.getElementById('mapModal').classList.contains('open') ||
-          document.getElementById('vocabModal').classList.contains('open') ||
-          document.getElementById('stampCelebration').classList.contains('open');
+          passportModal.classList.contains('open') ||
+          mapModal.classList.contains('open') ||
+          vocabModal.classList.contains('open') ||
+          stampCelebration.classList.contains('open');
       }
 
       function updateHeartsUI(animate = false) {
@@ -2397,7 +2626,7 @@
         player.x = 0; player.y = 0; player.z = 2.5;
         player.vx = player.vz = player.vy = 0;
         player.invulnTimer = 1.6;
-        document.getElementById('gameOverModal').classList.remove('open');
+        gameOverModal.classList.remove('open');
         updateHeartsUI(true);
         showToast('💚 ¡Reviviste en el Santuario con vida completa!', '', 2600);
       });
@@ -2411,16 +2640,15 @@
         document.getElementById('scTitle').textContent = r.stampName;
         document.getElementById('scBody').textContent = `¡Has sellado ${r.name}! Ya puedes caminar por el Camino Real hacia ${nextR.name}.`;
         document.getElementById('btnScWalk').textContent = `Caminar a ${nextR.name} →`;
-        document.getElementById('stampCelebration').classList.add('open');
+        openModal(stampCelebration);
       }
-      document.getElementById('btnScStay').addEventListener('click', () => document.getElementById('stampCelebration').classList.remove('open'));
+      document.getElementById('btnScStay').addEventListener('click', () => stampCelebration.classList.remove('open'));
       document.getElementById('btnScWalk').addEventListener('click', () => {
-        document.getElementById('stampCelebration').classList.remove('open');
+        stampCelebration.classList.remove('open');
         startRoyalRoad(state.currentRealmIdx, (state.currentRealmIdx + 1) % REALMS.length);
       });
 
       // Passport Modal
-      const passportModal = document.getElementById('passportModal');
       function renderPassportModal() {
         const tier = getSwordTier();
         document.getElementById('passportStats').innerHTML = `
@@ -2440,27 +2668,50 @@
         }).join('');
         document.getElementById('passportSummary').textContent = `${Object.keys(state.stamps).length}/6 Estampas`;
       }
-      document.getElementById('btnPassport').addEventListener('click', () => { renderPassportModal(); passportModal.classList.add('open'); });
+      document.getElementById('btnPassport').addEventListener('click', () => {
+        const wasOpen = passportModal.classList.contains('open');
+        if (wasOpen) closeAllModals();
+        else { renderPassportModal(); openModal(passportModal); }
+      });
       document.getElementById('btnClosePassport').addEventListener('click', () => passportModal.classList.remove('open'));
       passportModal.addEventListener('click', (e) => { if (e.target === passportModal) passportModal.classList.remove('open'); });
 
-      // Reset confirm
+      // Complete progress reset
       const resetConfirm = document.getElementById('resetConfirm');
       document.getElementById('btnResetAsk').addEventListener('click', () => resetConfirm.classList.add('show'));
       document.getElementById('btnResetNo').addEventListener('click', () => resetConfirm.classList.remove('show'));
       document.getElementById('btnResetYes').addEventListener('click', () => {
-        state.collectedWords = {}; state.discoveredPlaces = {}; state.stamps = {};
-        state.defeatedGuardians = {}; state.totalDefeated = 0; state.xp = 0;
-        state.hp = MAX_HP; state.currentRealmIdx = 0;
-        saveState();
-        resetConfirm.classList.remove('show');
-        passportModal.classList.remove('open');
+        try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+        state.mode = 'realm';
+        state.autoWalk = false;
+        state.wordsSinceHeal = 0;
+        state.gameOver = false;
+        state.sealLockedNotified = false;
+        state.collectedWords = {};
+        state.discoveredPlaces = {};
+        state.stamps = {};
+        state.defeatedGuardians = {};
+        state.totalDefeated = 0;
+        state.xp = 0;
+        state.hp = MAX_HP;
+        state.currentRealmIdx = 0;
         player.x = 0; player.y = 0; player.z = 2.5;
+        player.vx = 0; player.vy = 0; player.vz = 0;
+        player.yaw = Math.PI;
+        player.invulnTimer = 0;
+        player.attackTimer = 0;
+        player.attackCooldown = 0;
+        camYaw = 0;
+        document.getElementById('roadBar').classList.remove('visible');
+        document.getElementById('btnAutoWalk').classList.remove('visible');
+        gameOverModal.classList.remove('open');
+        closeAllModals();
+        clearInputs();
         buildRealmScene(0);
+        showToast('Progreso reiniciado en Valle Esmeralda', '', 2400);
       });
 
       // Map Modal
-      const mapModal = document.getElementById('mapModal');
       function renderMapModal() {
         const coords = [[80,115],[210,65],[340,115],[470,65],[600,115],[720,65]];
         let paths = '';
@@ -2491,24 +2742,28 @@
               ${i !== state.currentRealmIdx ? '<button class="btn-sm emerald" data-walk>Camino Real</button>' : ''}
             </div>`;
           card.querySelector('[data-go]').addEventListener('click', () => {
-            mapModal.classList.remove('open');
+            closeAllModals();
             document.getElementById('roadBar').classList.remove('visible');
             document.getElementById('btnAutoWalk').classList.remove('visible');
             state.currentRealmIdx = i;
             player.x = 0; player.y = 0; player.z = 2.5;
+            player.vx = player.vy = player.vz = 0;
             buildRealmScene(i); saveState();
           });
           const wk = card.querySelector('[data-walk]');
-          if (wk) wk.addEventListener('click', () => { mapModal.classList.remove('open'); startRoyalRoad(state.currentRealmIdx, i); });
+          if (wk) wk.addEventListener('click', () => { closeAllModals(); startRoyalRoad(state.currentRealmIdx, i); });
           grid.appendChild(card);
         });
       }
-      document.getElementById('btnMap').addEventListener('click', () => { renderMapModal(); mapModal.classList.add('open'); });
+      document.getElementById('btnMap').addEventListener('click', () => {
+        const wasOpen = mapModal.classList.contains('open');
+        if (wasOpen) closeAllModals();
+        else { renderMapModal(); openModal(mapModal); }
+      });
       document.getElementById('btnCloseMap').addEventListener('click', () => mapModal.classList.remove('open'));
       mapModal.addEventListener('click', (e) => { if (e.target === mapModal) mapModal.classList.remove('open'); });
 
       // Vocabulary Modal
-      const vocabModal = document.getElementById('vocabModal');
       const vocabSearch = document.getElementById('vocabSearch');
       let vFilter = 'all';
       function renderVocab() {
@@ -2541,7 +2796,11 @@
         }));
       }
       vocabSearch.addEventListener('input', renderVocab);
-      document.getElementById('btnVocab').addEventListener('click', () => { renderVocab(); vocabModal.classList.add('open'); });
+      document.getElementById('btnVocab').addEventListener('click', () => {
+        const wasOpen = vocabModal.classList.contains('open');
+        if (wasOpen) closeAllModals();
+        else { renderVocab(); openModal(vocabModal); }
+      });
       document.getElementById('btnCloseVocab').addEventListener('click', () => vocabModal.classList.remove('open'));
       vocabModal.addEventListener('click', (e) => { if (e.target === vocabModal) vocabModal.classList.remove('open'); });
 
@@ -2556,7 +2815,7 @@
         unlockAudio();
         state.started = true;
         document.getElementById('startScreen').classList.add('hidden');
-        showToast('Reúne 5 palabras para desbloquear el Sello Real', 'gold', 3200);
+        showToast('⚔️ ¡Usa tu espada contra los enemigos y reúne 5 palabras!', 'gold', 3200);
       });
       document.getElementById('btnSound').addEventListener('click', () => { unlockAudio(); state.muted = !state.muted; updateHUD(); saveState(); });
       document.getElementById('btnAutoWalk').addEventListener('click', () => {
@@ -2567,19 +2826,31 @@
       });
 
       // =========================================================================
-      // 10. CONTROLS (Keyboard + Mobile Joystick + Attack + Jump + Orbit)
+      // 10. CONTROLS (Keyboard + Mobile Joystick + Attack + Jump + Orbit + Blur)
       // =========================================================================
-      const keys = {};
+      window.addEventListener('blur', clearInputs);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) clearInputs(); });
+
       window.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape') { closeAllModals(); return; }
         if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
         keys[e.code] = true;
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
         if (!state.started) return;
         if (e.code === 'Space') { unlockAudio(); tryJump(); }
         if (['KeyF', 'KeyJ', 'KeyX', 'Enter'].includes(e.code)) { unlockAudio(); triggerSwordAttack(); }
-        if (e.code === 'KeyM') { renderMapModal(); mapModal.classList.toggle('open'); }
-        if (e.code === 'KeyV') { renderVocab(); vocabModal.classList.toggle('open'); }
-        if (e.code === 'KeyP') { renderPassportModal(); passportModal.classList.toggle('open'); }
+        if (e.code === 'KeyM') {
+          if (mapModal.classList.contains('open')) closeAllModals();
+          else { renderMapModal(); openModal(mapModal); }
+        }
+        if (e.code === 'KeyV') {
+          if (vocabModal.classList.contains('open')) closeAllModals();
+          else { renderVocab(); openModal(vocabModal); }
+        }
+        if (e.code === 'KeyP') {
+          if (passportModal.classList.contains('open')) closeAllModals();
+          else { renderPassportModal(); openModal(passportModal); }
+        }
       });
       window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
@@ -2588,8 +2859,6 @@
       }
 
       const joyZone = document.getElementById('joystickZone');
-      const joyKnob = document.getElementById('joystickKnob');
-      let joyActive = false, joyId = null, joyX = 0, joyY = 0;
       function setJoy(cx, cy) {
         const r = joyZone.getBoundingClientRect();
         let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
@@ -2613,21 +2882,19 @@
       btnAttack.addEventListener('pointerup', () => btnAttack.classList.remove('active'));
       btnAttack.addEventListener('pointercancel', () => btnAttack.classList.remove('active'));
 
-      let touchSprint = false;
-      const btnSprint = document.getElementById('btnSprint');
       btnSprint.addEventListener('pointerdown', (e) => { e.preventDefault(); unlockAudio(); touchSprint = !touchSprint; btnSprint.classList.toggle('active', touchSprint); });
 
-      let camYaw = 0, camPitch = 0.36;
-      let orbitActive = false, orbitId = null, downX = 0, downY = 0, lastOX = 0, lastOY = 0, dragDist = 0;
+      let camYaw = 0, camPitch = 0.32;
+      let orbitActive = false, orbitId = null, lastOX = 0, lastOY = 0, dragDist = 0;
       renderer.domElement.addEventListener('pointerdown', (e) => {
-        orbitActive = true; orbitId = e.pointerId; downX = lastOX = e.clientX; downY = lastOY = e.clientY; dragDist = 0;
+        orbitActive = true; orbitId = e.pointerId; lastOX = e.clientX; lastOY = e.clientY; dragDist = 0;
       });
       window.addEventListener('pointermove', (e) => {
         if (!orbitActive || e.pointerId !== orbitId) return;
         const dx = e.clientX - lastOX, dy = e.clientY - lastOY;
         dragDist += Math.hypot(dx, dy);
         camYaw -= dx * 0.007;
-        camPitch = Math.max(0.18, Math.min(0.8, camPitch + dy * 0.004));
+        camPitch = Math.max(0.16, Math.min(0.78, camPitch + dy * 0.004));
         lastOX = e.clientX; lastOY = e.clientY;
       });
       const endOrbit = (e) => {
@@ -2649,7 +2916,7 @@
       function drawMinimap() {
         const ctx = minimapCtx, size = 140, half = 70;
         ctx.clearRect(0, 0, size, size);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
         ctx.beginPath(); ctx.arc(half, half, half, 0, Math.PI * 2); ctx.fill();
 
         if (state.mode === 'road') {
@@ -2663,14 +2930,14 @@
 
         const sc = (half - 10) / REALM_HALF;
         // Sanctuary circle
-        ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)'; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.72)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(half, half, SANCTUARY_RADIUS * sc, 0, Math.PI * 2); ctx.stroke();
 
         // Gate (purple) & Seal (gold)
         ctx.fillStyle = '#a855f7'; ctx.fillRect(half - 5, half + EXIT_Z * sc - 3, 10, 6);
         ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(half + SEAL_POS.x * sc, half + SEAL_POS.z * sc, 4.5, 0, Math.PI * 2); ctx.fill();
 
-        // Landmarks (cyan)
+        // Landmarks (cyan / green)
         activePois.forEach((p) => {
           ctx.fillStyle = state.discoveredPlaces[p.poi.id] ? '#22c55e' : '#38bdf8';
           ctx.beginPath(); ctx.arc(half + p.poi.x * sc, half + p.poi.z * sc, 3.2, 0, Math.PI * 2); ctx.fill();
@@ -2691,7 +2958,7 @@
             ctx.fillRect(-4, -4, 8, 8); ctx.restore();
           } else {
             ctx.fillStyle = '#f87171';
-            ctx.beginPath(); ctx.arc(ex, ez, 2.8, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(ex, ez, 2.9, 0, Math.PI * 2); ctx.fill();
           }
         });
 
@@ -2705,7 +2972,7 @@
       }
 
       // =========================================================================
-      // 11. MAIN ANIMATION & GAME LOOP
+      // 11. MAIN ANIMATION & GAME LOOP (Starts Immediately)
       // =========================================================================
       buildRealmScene(state.currentRealmIdx);
       let lastTime = performance.now(), elapsed = 0;
@@ -2741,14 +3008,14 @@
           p.life -= dt; p.vy -= 12 * dt;
           p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
           p.mesh.material.opacity = Math.max(0, p.life);
-          if (p.life <= 0) { scene.remove(p.mesh); activeParticles.splice(i, 1); }
+          if (p.life <= 0) { scene.remove(p.mesh); disposeObject3D(p.mesh); activeParticles.splice(i, 1); }
         }
         for (let i = activeSlashArcs.length - 1; i >= 0; i--) {
           const s = activeSlashArcs[i];
           s.life -= dt;
-          s.mesh.material.opacity = Math.max(0, (s.life / s.maxLife) * 0.85);
-          s.mesh.scale.setScalar(1 + (1 - s.life / s.maxLife) * 0.22);
-          if (s.life <= 0) { scene.remove(s.mesh); activeSlashArcs.splice(i, 1); }
+          s.mesh.material.opacity = Math.max(0, (s.life / s.maxLife) * 0.92);
+          s.mesh.scale.setScalar(1 + (1 - s.life / s.maxLife) * 0.24);
+          if (s.life <= 0) { scene.remove(s.mesh); disposeObject3D(s.mesh); activeSlashArcs.splice(i, 1); }
         }
         footprints.forEach((fp) => {
           if (fp.life > 0) {
@@ -2758,15 +3025,20 @@
           }
         });
 
-        // Floating damage text projection
+        // Floating damage text projection (properly clipped behind camera)
         for (let i = floatTexts.length - 1; i >= 0; i--) {
           const f = floatTexts[i];
           f.life -= dt;
           f.pos.y += f.vy * dt;
           const v = f.pos.clone().project(camera);
-          f.el.style.left = `${(v.x * 0.5 + 0.5) * window.innerWidth}px`;
-          f.el.style.top = `${(-v.y * 0.5 + 0.5) * window.innerHeight}px`;
-          f.el.style.opacity = Math.max(0, f.life / f.maxLife);
+          if (v.z >= -1 && v.z <= 1) {
+            f.el.style.display = 'block';
+            f.el.style.left = `${(v.x * 0.5 + 0.5) * window.innerWidth}px`;
+            f.el.style.top = `${(-v.y * 0.5 + 0.5) * window.innerHeight}px`;
+            f.el.style.opacity = Math.max(0, f.life / f.maxLife);
+          } else {
+            f.el.style.display = 'none';
+          }
           if (f.life <= 0) { f.el.remove(); floatTexts.splice(i, 1); }
         }
 
@@ -2841,13 +3113,13 @@
             }
           }
 
-          // Sword Attack Hitbox & Animation
+          // Sword Attack Hitbox & Heroic Swing Animation
           if (player.attackTimer > 0) {
             player.attackTimer = Math.max(0, player.attackTimer - dt);
             const p = 1 - player.attackTimer / 0.26;
             const swingDir = player.comboStep === 2 ? -1 : 1;
-            armR.rotation.x = -1.2;
-            armR.rotation.z = swingDir * (-1.2 + p * 2.4);
+            armR.rotation.x = -1.25;
+            armR.rotation.z = swingDir * (-1.15 + p * 2.5);
 
             const tier = getSwordTier();
             activeEnemies.forEach((e) => {
@@ -2855,10 +3127,9 @@
               const dx = e.x - player.x, dz = e.z - player.z;
               const dist = Math.hypot(dx, dz);
               if (dist > tier.range) return;
-              // Forward cone check (generous on close range)
               const fwdX = Math.sin(player.yaw), fwdZ = Math.cos(player.yaw);
-              const dot = dist < 1.8 ? 1 : (dx * fwdX + dz * fwdZ) / dist;
-              if (dot < 0.22) return;
+              const dot = dist < 1.9 ? 1 : (dx * fwdX + dz * fwdZ) / dist;
+              if (dot < 0.2) return;
 
               player.hitThisSwing.add(e);
               const dmg = player.comboStep === 3 ? tier.dmg + 1 : tier.dmg;
@@ -2867,10 +3138,10 @@
               const kb = 10.5;
               e.vx = (dx / Math.max(0.1, dist)) * kb;
               e.vz = (dz / Math.max(0.1, dist)) * kb;
-              shakeIntensity = 0.16;
+              shakeIntensity = 0.18;
               sfx.swordHit();
-              spawnBurst(new THREE.Vector3(e.x, 1.1, e.z), tier.slashHex, 8);
-              spawnFloatText(new THREE.Vector3(e.x, 2.3, e.z), player.comboStep === 3 ? `-${dmg} ¡CRÍTICO!` : `-${dmg}`, player.comboStep === 3 ? 'crit' : '');
+              spawnBurst(new THREE.Vector3(e.x, 1.2, e.z), tier.slashHex, 10);
+              spawnFloatText(new THREE.Vector3(e.x, 2.4, e.z), player.comboStep === 3 ? `-${dmg} ¡CRÍTICO!` : `-${dmg}`, player.comboStep === 3 ? 'crit' : '');
 
               if (e.hp <= 0) {
                 e.alive = false;
@@ -2882,7 +3153,7 @@
                 state.totalDefeated++;
                 if (e.def.guardian) state.defeatedGuardians[REALMS[state.currentRealmIdx].id] = true;
                 sfx.enemyPop();
-                spawnBurst(new THREE.Vector3(e.x, 1.2, e.z), e.def.color, 18);
+                spawnBurst(new THREE.Vector3(e.x, 1.3, e.z), e.def.color, 18);
                 showToast(`¡Derrotaste: ${e.def.en} (${e.def.es})! +${xpGain} XP`, 'gold', 2400);
                 speakEn(e.def.en, false);
                 if (e.def.guardian || Math.random() < 0.5) spawnHeartOrb(e.x, e.z);
@@ -2891,7 +3162,8 @@
               }
             });
           } else {
-            armR.rotation.z *= 0.8;
+            // Return smoothly to heroic outward stance so the sword always sticks out clearly
+            armR.rotation.z += (0.58 - armR.rotation.z) * Math.min(1, 10 * dt);
           }
 
           if (state.mode === 'realm') {
@@ -2915,7 +3187,7 @@
                 state.xp += 20;
                 state.wordsSinceHeal++;
                 if (state.wordsSinceHeal >= 2 && state.hp < MAX_HP) { state.wordsSinceHeal = 0; healPlayer(1); }
-                saveState(); updateHUD();
+                saveState(); updateHUD(); refreshSealBadge();
                 spawnBurst(c.group.position, 0xfacc15, 14);
                 sfx.pickup(); speakEn(c.word.en, true); showWordCard(c.word);
               }
@@ -2926,39 +3198,46 @@
               const o = activeHeartOrbs[i];
               if (Math.hypot(player.x - o.x, player.z - o.z) < 1.7) {
                 worldGroup.remove(o.group);
+                disposeObject3D(o.group);
                 activeHeartOrbs.splice(i, 1);
                 healPlayer(1);
               }
             }
 
-            // Secret Landmarks
+            // Secret Landmarks (live 3D badge update)
             activePois.forEach((p) => {
               if (state.discoveredPlaces[p.poi.id]) return;
               if (Math.hypot(player.x - p.poi.x, player.z - p.poi.z) < 3.6) {
-                state.discoveredPlaces[p.poi.id] = true; state.xp += 50;
+                state.discoveredPlaces[p.poi.id] = true;
+                state.xp += 50;
                 p.ring.material.color.setHex(0x22c55e);
+                updateBadgeSprite(p.sp, `✓ ${p.poi.name}`, '#22c55e');
                 saveState(); updateHUD(); sfx.landmark();
                 showToast(`📍 ¡Lugar descubierto! ${p.poi.name} (+50 XP)`, 'gold', 3000);
               }
             });
 
-            // Royal Seal interaction (unlocks at 5 words in kingdom)
+            // Royal Seal interaction (no toast spam)
             const r = REALMS[state.currentRealmIdx];
             const wDone = r.words.filter((w) => state.collectedWords[w.id]).length;
-            if (Math.hypot(player.x - SEAL_POS.x, player.z - SEAL_POS.z) < 3.4 && !state.stamps[r.id]) {
+            const nearSeal = Math.hypot(player.x - SEAL_POS.x, player.z - SEAL_POS.z) < 3.5;
+            if (nearSeal && !state.stamps[r.id]) {
               if (wDone >= 5) {
                 const prevTier = getSwordTier().name;
                 state.stamps[r.id] = { date: new Date().toLocaleDateString('es-CL'), star: wDone === 10 || !!state.defeatedGuardians[r.id] };
                 state.xp += 100;
-                saveState(); updateHUD();
+                saveState(); updateHUD(); refreshSealBadge();
                 sfx.stampHit();
                 if (getSwordTier().name !== prevTier) {
                   setTimeout(() => { sfx.upgrade(); showToast(`⚔️ ¡Espada mejorada a ${getSwordTier().name}!`, 'gold', 3400); }, 500);
                 }
                 openStampCeremony(r);
-              } else {
-                showToast(`Necesitas ${5 - wDone} palabra(s) más para el Sello Real`, '', 1800);
+              } else if (!state.sealLockedNotified) {
+                state.sealLockedNotified = true;
+                showToast(`Necesitas ${5 - wDone} palabra(s) más para el Sello Real`, '', 2200);
               }
+            } else if (!nearSeal) {
+              state.sealLockedNotified = false;
             }
 
             // Walk through Exit Gate to Camino Real
@@ -2977,6 +3256,11 @@
                 }
                 return;
               }
+              if (e.auraMesh) {
+                const s = 1 + Math.sin(elapsed * 4.5) * 0.1;
+                e.auraMesh.scale.set(s, s, 1);
+                e.auraMesh.material.opacity = 0.55 + Math.sin(elapsed * 4.5) * 0.2;
+              }
               if (e.flashTimer > 0) {
                 e.flashTimer -= dt;
                 e.bodyMat.emissive.setHex(0xffffff);
@@ -2992,9 +3276,12 @@
               const distP = Math.hypot(player.x - e.x, player.z - e.z);
               const playerSafe = Math.hypot(player.x, player.z) < SANCTUARY_RADIUS;
               const anchorDist = Math.hypot(e.x - e.anchorX, e.z - e.anchorZ);
+              const isChasing = distP < 11.5 && !playerSafe && anchorDist < 17;
+
+              e.alertEl.classList.toggle('show', isChasing);
 
               if (e.lungeCd > 0) e.lungeCd -= dt;
-              if (distP < 11 && !playerSafe && anchorDist < 16) {
+              if (isChasing) {
                 if (distP < 4.2 && e.lungeCd <= 0) {
                   e.lungeTimer = 0.35; e.lungeCd = 2.4;
                 }
@@ -3009,39 +3296,26 @@
                 }
               } else {
                 e.patrolAngle += dt * 0.55;
-                const px = e.anchorX + Math.cos(e.patrolAngle) * 3.8;
-                const pz = e.anchorZ + Math.sin(e.patrolAngle) * 3.8;
+                const px = e.anchorX + Math.cos(e.patrolAngle) * 3.4;
+                const pz = e.anchorZ + Math.sin(e.patrolAngle) * 3.4;
                 e.vx += ((px - e.x) * 1.4 - e.vx) * Math.min(1, 3 * dt);
                 e.vz += ((pz - e.z) * 1.4 - e.vz) * Math.min(1, 3 * dt);
               }
 
               e.x += e.vx * dt; e.z += e.vz * dt;
-              // Never allow enemy inside Sanctuary
               const sd = Math.hypot(e.x, e.z);
-              if (sd < SANCTUARY_RADIUS + 1.1) {
-                e.x = (e.x / Math.max(0.1, sd)) * (SANCTUARY_RADIUS + 1.1);
-                e.z = (e.z / Math.max(0.1, sd)) * (SANCTUARY_RADIUS + 1.1);
+              if (sd < SANCTUARY_RADIUS + 1.0) {
+                e.x = (e.x / Math.max(0.1, sd)) * (SANCTUARY_RADIUS + 1.0);
+                e.z = (e.z / Math.max(0.1, sd)) * (SANCTUARY_RADIUS + 1.0);
               }
-              e.root.position.set(e.x, Math.abs(Math.sin(elapsed * 4 + e.patrolAngle)) * (e.def.kind.includes('slime') ? 0.35 : 0.08), e.z);
-              e.root.rotation.y = Math.atan2(e.vx, e.vz);
+              e.root.position.set(e.x, Math.abs(Math.sin(elapsed * 4 + e.patrolAngle)) * (e.def.kind.includes('slime') ? 0.35 : 0.09), e.z);
+              if (Math.hypot(e.vx, e.vz) > 0.1) e.root.rotation.y = Math.atan2(e.vx, e.vz);
 
-              // Contact damage (jumping over low enemies dodges!)
               const hitRadius = e.def.guardian ? 1.55 : 1.1;
               const dodgeY = e.def.guardian ? 2.2 : 1.15;
               if (distP < hitRadius && player.y < dodgeY) {
                 damagePlayer(1, e.x, e.z);
               }
-
-              // Floating HP bar
-              if (distP < 18 || e.hp < e.maxHp) {
-                const wp = new THREE.Vector3(e.x, e.def.guardian ? 3.9 : 2.5, e.z).project(camera);
-                if (wp.z < 1) {
-                  e.uiEl.style.display = 'flex';
-                  e.uiEl.style.left = `${(wp.x * 0.5 + 0.5) * window.innerWidth}px`;
-                  e.uiEl.style.top = `${(-wp.y * 0.5 + 0.5) * window.innerHeight}px`;
-                  e.hpFill.style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
-                } else { e.uiEl.style.display = 'none'; }
-              } else { e.uiEl.style.display = 'none'; }
             });
           } else {
             // CAMINO REAL
@@ -3052,6 +3326,10 @@
             if (player.z <= -84) finishRoadToRealm(state.roadToIdx);
           }
         }
+
+        // Dynamic shadows follow the player on both Realm & 90-unit Camino Real
+        sunLight.target.position.set(player.x, 0, player.z);
+        sunLight.position.set(player.x + sunOffset.x, sunOffset.y, player.z + sunOffset.z);
 
         // Player visuals + i-frames blink
         playerGroup.position.set(player.x, player.y, player.z);
@@ -3067,21 +3345,21 @@
           const sw = Math.sin(player.walkTime) * 0.72 * spdN;
           legL.rotation.x = sw; legR.rotation.x = -sw;
           armL.rotation.x = -sw * 0.85;
-          if (player.attackTimer <= 0) armR.rotation.x = sw * 0.85;
+          if (player.attackTimer <= 0) armR.rotation.x = -0.22 + sw * 0.45;
         } else {
           legL.rotation.x *= 0.85; legR.rotation.x *= 0.85;
           armL.rotation.x *= 0.85;
-          if (player.attackTimer <= 0) armR.rotation.x *= 0.85;
+          if (player.attackTimer <= 0) armR.rotation.x += (-0.22 - armR.rotation.x) * 0.15;
         }
         shadowBlob.position.set(player.x, 0.05, player.z);
 
-        // Camera + Shake
+        // Camera framing: hero + glowing sword + enemies clearly visible on start screen & gameplay
         if (!state.started) {
-          const oa = elapsed * 0.14;
-          camera.position.set(Math.sin(oa) * 28, 12, Math.cos(oa) * 28);
-          camera.lookAt(0, 1.8, 0);
+          const oa = Math.sin(elapsed * 0.28) * 0.48;
+          camera.position.set(Math.sin(oa) * 14.5, 6.2, player.z + Math.cos(oa) * 12.5);
+          camera.lookAt(0, 1.6, -10.5);
         } else {
-          const dist = state.mode === 'road' ? 11.2 : 13.5;
+          const dist = state.mode === 'road' ? 11.2 : 12.6;
           const cx = player.x + Math.sin(camYaw) * Math.cos(camPitch) * dist;
           const cy = player.y + 2.0 + Math.sin(camPitch) * dist;
           const cz = player.z + Math.cos(camYaw) * Math.cos(camPitch) * dist;
@@ -3096,12 +3374,36 @@
           camera.lookAt(player.x, player.y + 1.5, player.z);
         }
 
+        // Update floating enemy name/HP overlays (visible up to 38 units, clipped behind camera)
+        if (state.mode === 'realm') {
+          activeEnemies.forEach((e) => {
+            if (!e.alive) { e.uiEl.style.display = 'none'; return; }
+            const distCam = Math.hypot(camera.position.x - e.x, camera.position.z - e.z);
+            if (distCam < 38 || e.hp < e.maxHp) {
+              const wp = new THREE.Vector3(e.x, e.def.guardian ? 4.4 : 2.65, e.z).project(camera);
+              if (wp.z >= -1 && wp.z <= 1) {
+                e.uiEl.style.display = 'flex';
+                e.uiEl.style.left = `${(wp.x * 0.5 + 0.5) * window.innerWidth}px`;
+                e.uiEl.style.top = `${(-wp.y * 0.5 + 0.5) * window.innerHeight}px`;
+                e.hpFill.style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
+              } else {
+                e.uiEl.style.display = 'none';
+              }
+            } else {
+              e.uiEl.style.display = 'none';
+            }
+          });
+        }
+
         drawMinimap();
         renderer.render(scene, camera);
       }
 
-      window.addEventListener('load', () => requestAnimationFrame(animate));
+      // Start immediately without waiting on external fonts
+      requestAnimationFrame(animate);
     })();
   </script>
 </body>
 </html>
+
+

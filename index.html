@@ -2,31 +2,92 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Aventura con Estágulos - Inglés</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!--- CLAVE PARA MÓVILES --->
+  <title>Aventura Móvil - Inglés</title>
   <style>
-    body { margin: 0; background: #1a1a2e; font-family: 'Segoe UI', sans-serif; color: #e0e0e0; }
-    canvas { display: block; background: #2c3e50; }
-    #ui { position: fixed; top: 10px; left: 10px; right: 10px; text-align: center; }
+    body { 
+      margin: 0; 
+      background: #1a1a2e; 
+      font-family: 'Segoe UI', sans-serif; 
+      color: #e0e0e0;
+      overflow-x: hidden; /* Evita barras horizontales raras */
+    }
+    canvas { 
+      width: 100%;        /* El canvas ocupa el 100% del ancho de la pantalla */
+      max-width: 800px;   /* Pero no crezca más de 800px para no verse raro en pantallas gigantes */
+      height: auto;       /* Altura automática para mantener proporción */
+      display: block; 
+      margin: 0 auto;     /* Centra el canvas horizontalmente */
+      background: #2c3e50;
+    }
+    #ui { 
+      position: fixed; 
+      top: 10px; 
+      left: 10px; 
+      right: 10px; 
+      text-align: center; 
+        z-index: 10; /* Asegura que el UI esté encima del canvas */
+    }
     #mensaje { margin-top: 10px; font-size: 1.2rem; color: #f1c40f; }
-    .boton { padding: 8px 16px; background: #e67e22; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; margin: 5px; }
+    .boton { 
+      padding: 15px 25px;          /* Botones más grandes y fáciles de tocar */
+      background: #e67e22; 
+      color: white; 
+      border: none; 
+      border-radius: 10px; 
+      cursor: pointer; 
+      font-size: 1.3rem; 
+      margin: 8px 0; 
+      width: 48%;                  /* Ocupan casi la mitad de la pantalla */
+      touch-action: none;          /* IMPORTANTE: Evita que el navegador haga "zoom" al presionar */
+      -webkit-tap-highlight-color: transparent; /* Quita el parpadeo blanco al tocar */
+    }
     .boton:hover { background: #d35400; }
-    .etiqueta-nivel { position: fixed; top: 10px; right: 10px; background: #3498db; padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; }
+    .contenedor-botones { 
+      position: fixed; 
+      bottom: 20%; 
+      left: 50%; 
+      transform: translateX(-50%); /* Centra los botones horizontalmente */
+      display: flex; 
+      gap: 15px; 
+      z-index: 10;
+    }
+    .etiqueta-nivel { 
+      position: fixed; 
+      top: 10px; 
+      right: 10px; 
+      background: #3498db; 
+      padding: 5px 10px; 
+      border-radius: 4px; 
+      font-size: 0.8rem; 
+    }
   </style>
 </head>
 <body>
   <div id="ui">
     <div class="etiqueta-nivel">Nivel: <span id="nivelActual">1</span></div>
     <div>🌟 Vocabulario: <span id="palabraActual">¡Aventura!</span></div>
-    <div id="mensaje">¡Explora y aprende nuevas palabras!</div>
-    <button class="boton" id="btnSalto">Saltar</button>
-    <button class="boton" id="btnDerecha">Derecha</button>
-    <button class="boton" id="btnIzquierda">Izquierda</button>
+    <div id="mensaje">¡Toca los botones para moverse!</div>
   </div>
-  <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+  <div class="contenedor-botones">
+    <button class="boton" id="btnIzquierda">←</button>
+    <button class="boton" id="btnSalto">↑</button>
+    <button class="boton" id="btnDerecha">→</button>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
 
   <script>
+    // --- CONFIGURACIÓN INICIAL ---
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+    
+    // Ajustamos el tamaño lógico del canvas basándonos en el ancho de la pantalla
+    // Queremos que el mundo del juego tenga un máximo de 800px de ancho
+    const gameWidth = canvas.width = window.innerWidth > 800 ? 800 : window.innerWidth * 0.9;
+    const gameHeight = canvas.height = 400; // Altura fija del mundo del juego
+
     const palabraActual = document.getElementById('palabraActual');
     const mensaje = document.getElementById('mensaje');
     const btnSalto = document.getElementById('btnSalto');
@@ -34,11 +95,15 @@
     const btnIzquierda = document.getElementById('btnIzquierda');
     const nivelActual = document.getElementById('nivelActual');
 
-    let jugador = { x: 50, y: 300, ancho: 40, alto: 60, velocidad: 5, enSuelo: true };
+    // Estado del jugador
+    let jugador = { x: 50, y: 300, ancho: 40, alto: 60, velocidad: 6, enSuelo: true };
     let teclas = { teclaSalto: false, teclaIzquierda: false, teclaDerecha: false };
+
+    // Estado de los niveles
     let nivelActualNum = 1;
     let palabrasPorNivel = 5;
 
+    // Palabras del Nivel 1
     let palabras = [
       { en: "BRAVE", es: "Valiente", x: 600, y: 340, recolectada: false },
       { en: "ADVENTURE", es: "Aventura", x: 550, y: 280, recolectada: false },
@@ -47,10 +112,13 @@
       { en: "EAGLE", es: "Águila", x: 200, y: 340, recolectada: false }
     ];
 
+    // --- FUNCIONES AUXILIARES ---
+
     function reiniciarPalabras() {
       palabras.forEach(p => {
         p.recolectada = false;
-        p.x = Math.random() * (canvas.width - 50) + 20;
+        // Reubicar un poco aleatoriamente para que no siempre esté en el mismo sitio
+        p.x = Math.random() * (gameWidth - 50) + 20;
         p.y = Math.random() * 60 + 280;
       });
     }
@@ -59,92 +127,26 @@
       let coleccionadas = 0;
       palabras.forEach(p => {
         if (!p.recolectada) {
+          // Lógica de colisión: El jugador toca la palabra
           if (jugador.x < p.x + 30 && jugador.x + jugador.ancho > p.x - 30 &&
               jugador.y < p.y + 30 && jugador.y + jugador.alto > p.y - 30) {
             p.recolectada = true;
             palabraActual.textContent = p.en;
             mensaje.textContent = `¡Excelente! "${p.en}" = ${p.es}`;
             coleccionadas++;
+            
+            // Pequeño delay para leer la palabra
             setTimeout(() => {
               palabraActual.textContent = "¡Aventura!";
               mensaje.textContent = "Sigue explorando";
             }, 1500);
           }
         } else {
-          coleccionadas++;
+          coleccionadas++; // Cuenta las que ya recogiste
         }
       });
 
+      // Si recogiste todas, sube de nivel
       if (coleccionadas === palabras.length) {
         nivelActualNum++;
-        document.getElementById('nivelActual').textContent = nivelActualNum;
-        mensaje.textContent = `¡Nivel ${nivelActualNum - 1} Completo! Siguiente etapa...`;
-        palabraActual.textContent = "¡Siguiente Nivel!";
-        
-        setTimeout(() => {
-          reiniciarPalabras();
-          mensaje.textContent = "Nuevo nivel comienza";
-          setTimeout(() => { mensaje.textContent = "Explora más palabras"; }, 1000);
-        }, 2000);
-      }
-    }
-
-    window.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight' || e.key === 'd') teclas.teclaDerecha = true;
-      if (e.key === 'ArrowLeft' || e.key === 'a') teclas.teclaIzquierda = true;
-      if (e.key === 'ArrowUp' || e.key === 'Space' || e.key === 'W') teclas.teclaSalto = true;
-    });
-    window.addEventListener('keyup', e => {
-      if (e.key === 'ArrowRight' || e.key === 'd') teclas.teclaDerecha = false;
-      if (e.key === 'ArrowLeft' || e.key === 'a') teclas.teclaIzquierda = false;
-      if (e.key === 'ArrowUp' || e.key === 'Space' || e.key === 'W') teclas.teclaSalto = false;
-    });
-
-    btnDerecha.onclick = () => { teclas.teclaDerecha = true; };
-    btnIzquierda.onclick = () => { teclas.teclaIzquierda = true; };
-    btnSalto.onclick = () => { teclas.teclaSalto = true; };
-
-    function loop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = #1a1a2e;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = #2c3e50;
-      ctx.fillRect(0, 340, canvas.width, 60);
-
-      palabras.forEach(p => {
-        if (!p.recolectada) {
-          ctx.fillStyle = #f1c40f;
-          ctx.fillRect(p.x, p.y, 25, 25);
-          ctx.fillStyle = #2c3e50;
-          ctx.font = "bold 14px Arial";
-          ctx.textAlign = "center";
-          ctx.fillText(p.en.substring(0,3), p.x + 12.5, p.y + 18);
-        }
-      });
-
-      if (teclas.teclaDerecha) jugador.x += jugador.velocidad;
-      if (teclas.teclaIzquierda) jugador.x -= jugador.velocidad;
-      if (teclas.teclaSalto && jugador.enSuelo) { jugador.y -= 15; jugador.enSuelo = false; teclas.teclaSalto = false; }
-      if (jugador.y < 300) jugador.y += 0.8; else { jugador.y = 300; jugador.enSuelo = true; }
-
-      // Dibujar jugador
-      ctx.fillStyle = #e67e22;
-      ctx.fillRect(jugador.x, jugador.y, jugador.ancho, jugador.alto);
-      ctx.fillStyle = #c0392b;
-      ctx.beginPath();
-      ctx.arc(jugador.x + 20, jugador.y - 10, 12, 0, Math.PI * 2);
-      ctx.fill();
-
-      revisarColision();
-      requestAnimationFrame(loop);
-    }
-
-    let juegoIniciado = false;
-    window.addEventListener('click', () => {
-      if (!juegoIniciado) { juegoIniciado = true; loop(); }
-    }, { once: true });
-    setTimeout(() => { if(!juegoIniciado) { loop(); juegoIniciado = true; } }, 2000);
-
-  </script>
-</body>
-</html>
+        document.getElementById('n|

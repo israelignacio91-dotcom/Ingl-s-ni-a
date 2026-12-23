@@ -15,12 +15,15 @@
     nino: { polera: '#facc15', abajo: '#1e293b', gorro: '#d97706' },
     nina: { polera: '#ec4899', abajo: '#7c3aed', gorro: '#22d3ee' }
   };
+  let elegido = 'nino', boy, rig, comp;
+  const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...ropa, elegido })); } catch (e) {} };
   try {
     const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && d.elegido === 'nina') elegido = 'nina';
     if (d) { Object.assign(ropa.nino, d.nino); Object.assign(ropa.nina, d.nina); }
   } catch (e) {}
 
-  let nino, girl, parts, mats, open = false, last = performance.now(), walk = 0;
+  let nino, girl, mats, open = false, last = performance.now(), walk = 0;
   const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 });
 
   function paint() {
@@ -65,13 +68,41 @@
     const p = nino.children[0].children;
     girl = buildGirl(scene);
     girl.g.position.set(nino.position.x + 1.8, 0, nino.position.z);
-    parts = girl;
+    const all = p.slice();
+    const g = new THREE.Group(), copia = all.map((o) => o.clone());
+    copia[6].remove(copia[6].children[1]); // sin espada
+    copia.forEach((o) => g.add(o));
+    g.position.copy(girl.g.position);
+    scene.add(g);
+    boy = { g, legs: [copia[0], copia[1]], arms: [copia[5], copia[6]] };
+    rig = { scene, all, armR: p[6], sleeve: p[6].children[0], tunic: p[2].material };
     mats = {
       nino: { polera: [p[2].material], abajo: [p[0].children[0].material], gorro: [p[10].material, p[11].material] },
       nina: { polera: [girl.top], abajo: [girl.skirt], gorro: [girl.bow] }
     };
     paint();
+    elegir(elegido);
     return true;
+  }
+
+  // El personaje elegido lleva la espada; el otro lo acompaña
+  function elegir(quien) {
+    elegido = quien;
+    document.querySelectorAll('[data-elegir]').forEach((b) =>
+      b.style.background = b.dataset.elegir === quien ? '#f59e0b' : '#334155');
+    if (!girl) return;
+    const nina = quien === 'nina';
+    rig.all.forEach((o) => { o.visible = !nina || o === rig.armR; });
+    rig.armR.position.set(nina ? 0.44 : 0.6, nina ? 1.7 : 1.46, 0.06);
+    rig.sleeve.material = nina ? girl.top : rig.tunic;
+    girl.arms[1].visible = !nina;
+    (nina ? nino.children[0] : rig.scene).add(girl.g);
+    if (nina) { girl.g.position.set(0, 0, 0); girl.g.rotation.set(0, 0, 0); }
+    boy.g.visible = nina;
+    girl.g.visible = true;
+    const antes = comp;
+    comp = nina ? boy : girl;
+    if (antes && antes !== comp) comp.g.position.set(nino.position.x + 1.8, 0, nino.position.z);
   }
 
   // Se ejecuta en cada cuadro, justo antes de dibujar
@@ -79,7 +110,7 @@
     if (!girl && !setup(this)) return;
     const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    const yaw = nino.rotation.y, pos = girl.g.position;
+    const yaw = nino.rotation.y, pos = comp.g.position;
     const back = open ? 0 : 1.8, side = open ? 1.8 : 1.6;
     const tx = nino.position.x - Math.sin(yaw) * back + Math.cos(yaw) * side;
     const tz = nino.position.z - Math.cos(yaw) * back - Math.sin(yaw) * side;
@@ -88,11 +119,11 @@
     pos.x += dx * k; pos.z += dz * k;
     pos.y += (nino.position.y - pos.y) * Math.min(1, 10 * dt);
     const moving = d > 0.35 && !open;
-    girl.g.rotation.y = moving ? Math.atan2(dx, dz) : yaw;
+    comp.g.rotation.y = moving ? Math.atan2(dx, dz) : yaw;
     walk += dt * 11;
     const sw = moving ? Math.sin(walk) * 0.65 : 0;
-    parts.legs[0].rotation.x = sw; parts.legs[1].rotation.x = -sw;
-    parts.arms[0].rotation.x = -sw; parts.arms[1].rotation.x = sw;
+    comp.legs[0].rotation.x = sw; comp.legs[1].rotation.x = -sw;
+    comp.arms[0].rotation.x = -sw; comp.arms[1].rotation.x = sw;
 
     if (open) {
       const cx = (nino.position.x + pos.x) / 2, cz = (nino.position.z + pos.z) / 2;
@@ -100,6 +131,13 @@
       camera.lookAt(cx, -0.4, cz);
       camera.updateMatrixWorld();
     }
+    if (elegido === 'nina') {
+      const [legL, legR, , , , armL] = rig.all;
+      girl.legs[0].rotation.x = legL.rotation.x;
+      girl.legs[1].rotation.x = legR.rotation.x;
+      girl.arms[0].rotation.x = armL.rotation.x;
+    }
+    comp.g.visible = open; // el otro solo aparece en el vestidor
     this.updateMatrixWorld();
   };
 
@@ -122,9 +160,10 @@
       `<td><input type="color" data-w="${w}" data-k="${k}" value="${ropa[w][k]}" aria-label="${t} ${w}"></td>`).join('')}</tr>`;
     const panel = document.createElement('div');
     panel.id = 'ropero';
-    panel.innerHTML = `<table><tr><th>Ropa</th><th>Niño</th><th>Niña</th></tr>
+    panel.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:8px">${['nino', 'nina'].map((w) =>
+      `<button type="button" data-elegir="${w}" style="flex:1;margin:0;padding:10px;border:0;border-radius:12px;color:#fff;font-weight:800;background:#334155">${w === 'nino' ? '👦 Niño' : '👧 Niña'}</button>`).join('')}</div><table><tr><th>Ropa</th><th>Niño</th><th>Niña</th></tr>
       ${fila('Polera', 'polera')}${fila('Pantalón / falda', 'abajo')}${fila('Gorro / moño', 'gorro')}
-      </table><button>Listo</button>`;
+      </table><button id="listo">Listo</button>`;
     document.body.appendChild(panel);
 
     const vocab = document.getElementById('vocabModal');
@@ -144,13 +183,24 @@
     btn.className = 'hud-btn'; btn.textContent = '👕'; btn.setAttribute('aria-label', 'Cambiar ropa');
     btn.addEventListener('click', () => toggle(!open));
     document.querySelector('.hud-right .hud-row').appendChild(btn);
-    panel.querySelector('button').addEventListener('click', () => toggle(false));
+    panel.querySelector('#listo').addEventListener('click', () => toggle(false));
     panel.addEventListener('input', (e) => {
       const { w, k } = e.target.dataset;
       ropa[w][k] = e.target.value;
       paint();
-      try { localStorage.setItem(KEY, JSON.stringify(ropa)); } catch (err) {}
+      guardar();
     });
+
+    // Selector también en la pantalla de inicio
+    const inicio = document.createElement('div');
+    inicio.innerHTML = `<p style="margin:0 0 6px">Elige tu personaje</p><div style="display:flex;gap:8px;margin-bottom:8px">${['nino', 'nina'].map((w) =>
+      `<button type="button" data-elegir="${w}" style="flex:1;margin:0;padding:10px;border:0;border-radius:12px;color:#fff;font-weight:800;background:#334155">${w === 'nino' ? '👦 Niño' : '👧 Niña'}</button>`).join('')}</div>`;
+    document.getElementById('btnPlay').before(inicio);
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-elegir]');
+      if (b) { elegir(b.dataset.elegir); guardar(); }
+    });
+    elegir(elegido);
   });
 })();
 </script>

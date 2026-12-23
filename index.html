@@ -1520,6 +1520,20 @@
     </div>
   </div>
 
+  <!-- Reto de palabra -->
+  <div class="modal-overlay" id="retoModal" style="align-items:flex-start;padding-top:max(16px,env(safe-area-inset-top));">
+    <div class="modal-card gameover-card" style="padding:18px;">
+      <div style="font-weight:700;font-size:0.85rem;">Di o escribe esta palabra en inglés</div>
+      <div id="retoWord" style="font-size:2rem;font-weight:900;color:#facc15;margin:6px 0;"></div>
+      <button class="btn-sm" id="retoOir">🔊 Escuchar</button>
+      <button class="btn-sm emerald" id="retoMic">🎤 Hablar</button>
+      <input class="search-input" id="retoInput" style="margin:12px 0 8px;text-align:center;" placeholder="Escribe aquí en inglés" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div id="retoMsg" aria-live="polite" style="min-height:20px;font-size:0.85rem;color:#fecaca;margin-bottom:8px;"></div>
+      <button class="btn-sm gold" id="retoOk">Comprobar</button>
+      <button class="btn-sm danger" id="retoSalir">Más tarde</button>
+    </div>
+  </div>
+
   <!-- Vocabulary Modal -->
   <div class="modal-overlay" id="vocabModal" aria-hidden="true">
     <div class="modal-card">
@@ -2749,7 +2763,90 @@
         document.getElementById('btnAttack').classList.remove('active');
       }
 
+      const retoModal = document.getElementById('retoModal');
+      const retoInput = document.getElementById('retoInput');
+      const retoMsg = document.getElementById('retoMsg');
+      let reto = null, oido = null;
+
+      function abrirReto(c) {
+        reto = c;
+        c.skip = true;
+        document.getElementById('retoWord').textContent = c.word.en;
+        retoInput.value = '';
+        retoMsg.textContent = '';
+        wordCard.classList.remove('visible');
+        openModal(retoModal);
+        speakEn(c.word.en, true);
+      }
+
+      const limpiar = (t) => ' ' + t.toLowerCase().replace(/[^a-z]+/g, ' ').trim() + ' ';
+
+      function responder(textos) {
+        if (!reto) return;
+        if (!textos.some((t) => limpiar(t).includes(limpiar(reto.word.en)))) {
+          retoMsg.textContent = `Entendí «${textos[0]}». Inténtalo otra vez.`;
+          return;
+        }
+        const c = reto;
+        reto = null;
+        retoInput.blur();
+        retoModal.classList.remove('open');
+        player.invulnTimer = 1.5;
+        recoger(c);
+      }
+
+      function recoger(c) {
+        c.collected = true; c.group.visible = false;
+        state.collectedWords[c.word.id] = true;
+        state.xp += 20;
+        state.wordsSinceHeal++;
+        if (state.wordsSinceHeal >= 2 && state.hp < MAX_HP) { state.wordsSinceHeal = 0; healPlayer(1); }
+        saveState(); updateHUD(); refreshSealBadge();
+        spawnBurst(c.group.position, 0xfacc15, 14);
+        sfx.pickup(); speakEn(c.word.en, true); showWordCard(c.word);
+      }
+
+      document.getElementById('retoOir').addEventListener('click', () => { unlockAudio(); if (reto) speakEn(reto.word.en, true); });
+      document.getElementById('retoOk').addEventListener('click', () => { if (retoInput.value.trim()) responder([retoInput.value]); });
+      retoInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && retoInput.value.trim()) responder([retoInput.value]); });
+      document.getElementById('retoSalir').addEventListener('click', () => { reto = null; retoModal.classList.remove('open'); });
+
+      const Voz = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const retoMic = document.getElementById('retoMic');
+      if (!Voz) retoMsg.textContent = '';
+      retoMic.addEventListener('click', () => {
+        if (!Voz) { retoMsg.textContent = 'Este navegador no reconoce voz. Ábrelo en Chrome o Safari, o usa el micrófono del teclado.'; return; }
+        try {
+          if (oido) { oido.onend = oido.onerror = null; oido.abort(); }
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+          oido = new Voz();
+          oido.lang = 'en-US';
+          oido.maxAlternatives = 5;
+          let resuelto = false;
+          const volver = () => { if (audioCtx) audioCtx.resume(); };
+          oido.onresult = (e) => { resuelto = true; volver(); responder(Array.from(e.results[0], (a) => a.transcript)); };
+          oido.onerror = (e) => {
+            resuelto = true; volver();
+            const motivos = {
+              'not-allowed': 'El micrófono está bloqueado. Actívalo en los permisos del sitio.',
+              'service-not-allowed': 'El dictado está desactivado o este navegador no lo permite. Abre el juego en Chrome o Safari.',
+              'no-speech': 'No escuché nada. Toca Hablar y di la palabra.',
+              'audio-capture': 'No se encontró un micrófono disponible.',
+              'network': 'El reconocimiento de voz necesita internet.'
+            };
+            retoMsg.textContent = motivos[e.error] || `No pude escucharte (${e.error}). Escribe la palabra.`;
+          };
+          oido.onend = () => { volver(); if (!resuelto && reto) retoMsg.textContent = 'No capté la palabra. Intenta otra vez.'; };
+          if (audioCtx) audioCtx.suspend();
+          oido.start();
+          retoMsg.textContent = 'Escuchando…';
+        } catch (err) {
+          retoMsg.textContent = 'El micrófono no está disponible. Escribe la palabra.';
+        }
+      });
+
       function closeAllModals() {
+        retoModal.classList.remove('open');
         passportModal.classList.remove('open');
         mapModal.classList.remove('open');
         vocabModal.classList.remove('open');
@@ -2765,6 +2862,7 @@
 
       function isPaused() {
         return state.gameOver ||
+          retoModal.classList.contains('open') ||
           passportModal.classList.contains('open') ||
           mapModal.classList.contains('open') ||
           vocabModal.classList.contains('open') ||
@@ -3378,16 +3476,9 @@
             // Collect Vocabulary Crystals
             activeCrystals.forEach((c) => {
               if (c.collected) return;
-              if (Math.hypot(player.x - c.group.position.x, player.z - c.group.position.z) < 1.9 && Math.abs(player.y + 1 - c.group.position.y) < 2.4) {
-                c.collected = true; c.group.visible = false;
-                state.collectedWords[c.word.id] = true;
-                state.xp += 20;
-                state.wordsSinceHeal++;
-                if (state.wordsSinceHeal >= 2 && state.hp < MAX_HP) { state.wordsSinceHeal = 0; healPlayer(1); }
-                saveState(); updateHUD(); refreshSealBadge();
-                spawnBurst(c.group.position, 0xfacc15, 14);
-                sfx.pickup(); speakEn(c.word.en, true); showWordCard(c.word);
-              }
+              const lejos = Math.hypot(player.x - c.group.position.x, player.z - c.group.position.z);
+              if (lejos > 3) c.skip = false;
+              if (!c.skip && !isPaused() && lejos < 1.9 && Math.abs(player.y + 1 - c.group.position.y) < 2.4) abrirReto(c);
             });
 
             // Collect Heart Orbs
